@@ -11,14 +11,14 @@ logoBlur=false
 authors="Pelz (original Tainted Magic design), Oculifelis (Thaumaturge reimplementation)"
 credits="Tainted Magic was designed by Pelz for Thaumcraft 4 and maintained by the GTNH team. Its source is CC BY-NC-ND 4.0, so this is a clean reimplementation of its mechanics: no original code, textures or text. Thaumaturge by Leclowndu93150 and contributors."
 description='''
-A clean reimplementation of Tainted Magic (Thaumcraft 4 addon) for Thaumaturge on NeoForge 26.1.2.
-Adds the Tainted Thaumaturgy research tab with warpwood, shadowmetal, shadowcloth and katanas.
+A clean reimplementation of Tainted Magic (Thaumcraft 4 addon) for Thaumaturge on NeoForge 1.21.1.
+Phase 1: the Tainted Magic research tab, Shadow Ore, Shadowmetal, Shadow-imbued Cloth and the Shadowcloth wand cap.
 '''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[26.1.2.71,)"
+    versionRange="[21.1.200,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.${mod_id}]]

@@ -22,13 +22,25 @@
       "amount": 24
     }
   ],
-  "catalyst": "thaumaturge:void_legs",
+  "catalyst": {
+    "item": "thaumaturge:void_legs"
+  },
   "components": [
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
-    "minecraft:gold_ingot",
-    "minecraft:leather"
+    {
+      "item": "taintedmagic:shadowmetal_block"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_block"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_block"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:leather"
+    }
   ],
   "instability": 7,
   "research": {

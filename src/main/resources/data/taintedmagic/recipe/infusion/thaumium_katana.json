@@ -14,20 +14,46 @@
       "amount": 32
     }
   ],
-  "catalyst": "thaumaturge:thaumium_sword",
+  "catalyst": {
+    "item": "thaumaturge:thaumium_sword"
+  },
   "components": [
-    "minecraft:obsidian",
-    "thaumaturge:ingot_thaumium",
-    "minecraft:gold_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "thaumaturge:ingot_thaumium",
-    "minecraft:obsidian",
-    "thaumaturge:ingot_thaumium",
-    "minecraft:gold_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "thaumaturge:ingot_thaumium"
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
   ],
   "instability": 3,
   "research": {

@@ -29,10 +29,10 @@ public final class WarpwoodCore implements IWandRodOnUpdate {
             return;
         }
         int amount = (int) TMTuning.get("warpwood_core.vis_per_refill");
-        int max = WandVisHelper.capacityOf(wand);
+        int max = WandVisHelper.getMaxVis(wand);
         for (ResourceKey<IAspect> primal : TTAspects.PRIMALS) {
-            if (WandVisHelper.storedIn(wand, primal) < max) {
-                WandVisHelper.topUp(wand, primal, amount, true);
+            if (WandVisHelper.getVis(wand, primal) < max) {
+                WandVisHelper.addVis(wand, primal, amount, true);
             }
         }
     }

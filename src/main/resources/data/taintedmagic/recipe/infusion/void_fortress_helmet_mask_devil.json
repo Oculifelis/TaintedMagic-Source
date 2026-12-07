@@ -14,17 +14,31 @@
       "amount": 16
     }
   ],
-  "catalyst": "taintedmagic:void_fortress_helmet",
+  "catalyst": {
+    "item": "taintedmagic:void_fortress_helmet"
+  },
   "catalyst_patch": {
     "thaumaturge:fortress_mask": 0
   },
   "components": [
-    "minecraft:black_dye",
-    "minecraft:iron_ingot",
-    "minecraft:leather",
-    "thaumaturge:shimmerleaf",
-    "thaumaturge:brain",
-    "minecraft:iron_ingot"
+    {
+      "item": "minecraft:black_dye"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "thaumaturge:shimmerleaf"
+    },
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
   ],
   "instability": 8,
   "research": {

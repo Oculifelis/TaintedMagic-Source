@@ -22,14 +22,24 @@
       "amount": 24
     }
   ],
-  "catalyst": "taintedmagic:warped_goggles",
+  "catalyst": {
+    "item": "taintedmagic:warped_goggles"
+  },
   "components": [
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "thaumaturge:fabric",
-    "thaumaturge:fabric",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:fabric"
+    },
+    {
+      "item": "thaumaturge:fabric"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {

@@ -21,20 +21,14 @@ import com.taintedmagic.item.SashItem;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestData;
-import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.Identifier;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +37,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -54,56 +48,27 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
 
 /**
  * Development checks loaded from the verification source set, separate from the ordinary mod jar. Each test logs one
- * "CHECKS" line with what it measured, so the run log doubles as the test record.
+ * "CHECKS" line with what it measured, so the run log doubles as the test record. Every test runs in the
+ * {@code taintedmagic_checks:arena} structure.
  */
 @Mod(VerificationChecks.ID)
+@GameTestHolder(VerificationChecks.ID)
+@PrefixGameTestTemplate(false)
 public final class VerificationChecks {
     public static final String ID = "taintedmagic_checks";
     private static final String TARGET = TaintedMagic.MODID;
     private static final Logger LOG = LogUtils.getLogger();
-    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, ID);
-    private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
-    static {
-        TESTS.put("registered_items_have_names_and_models", VerificationChecks::items);
-        TESTS.put("recipe_resources_load", VerificationChecks::recipes);
-        TESTS.put("spell_parts_load", VerificationChecks::spellParts);
-        TESTS.put("taint_focus_hurts_and_afflicts", VerificationChecks::taintFocus);
-        TESTS.put("shockwave_focus_hits_everything_near", VerificationChecks::shockwaveFocus);
-        TESTS.put("mage_mace_focus_hurts", VerificationChecks::maceFocus);
-        TESTS.put("time_focus_moves_the_clock", VerificationChecks::timeFocus);
-        TESTS.put("meteorology_focus_toggles_rain", VerificationChecks::weatherFocus);
-        TESTS.put("katana_charged_strike", VerificationChecks::katana);
-        TESTS.put("disassembler_cycles_modes", VerificationChecks::disassembler);
-        TESTS.put("sash_toggles_speed", VerificationChecks::sash);
-        TESTS.put("fortress_set_bonus", VerificationChecks::fortressSet);
-        TESTS.put("fortress_magic_ward", VerificationChecks::magicWard);
-        TESTS.put("bloodlust_blood_drops", VerificationChecks::bloodlust);
-        TESTS.put("tuning_defaults_and_balance", VerificationChecks::balance);
-        TESTS.forEach((name, test) -> FUNCTIONS.register(name, () -> test));
-    }
-
     public VerificationChecks(IEventBus bus) {
-        FUNCTIONS.register(bus);
-        bus.addListener(VerificationChecks::registerTests);
+        // Tests are found through the @GameTestHolder annotation.
     }
 
-    private static void registerTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
-        for (String name : TESTS.keySet()) {
-            ResourceKey<Consumer<GameTestHelper>> function = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
-            event.registerTest(id(name), new FunctionGameTestInstance(function, new TestData<>(environment, id("arena"), 100, 0, true)));
-        }
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(ID, path);
-    }
+    private static final String ARENA = "arena";
 
     private static JsonObject asset(String path) {
         try (InputStream stream = TaintedMagic.class.getResourceAsStream("/assets/" + TARGET + "/" + path)) {
@@ -116,16 +81,17 @@ public final class VerificationChecks {
 
     // ---- registries and data ----
 
-    private static void items(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void registered_items_have_names_and_models(GameTestHelper h) {
         JsonObject lang = asset("lang/en_us.json");
         int count = 0;
         for (var item : BuiltInRegistries.ITEM) {
-            Identifier key = BuiltInRegistries.ITEM.getKey(item);
+            ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
             if (!TARGET.equals(key.getNamespace())) continue;
             String description = item.getDescriptionId();
             h.assertTrue(lang.has(description) && !lang.get(description).getAsString().isBlank(), "English name for " + key + " (" + description + ")");
-            JsonObject model = asset("items/" + key.getPath() + ".json");
-            h.assertTrue(model.has("model"), "Item model definition for " + key);
+            JsonObject model = asset("models/item/" + key.getPath() + ".json");
+            h.assertTrue(model.has("parent") || model.has("textures"), "Item model for " + key);
             count++;
         }
         h.assertTrue(count > 0, "The mod registers items");
@@ -133,12 +99,13 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void recipes(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void recipe_resources_load(GameTestHelper h) {
         var manager = h.getLevel().getServer().getRecipeManager();
         int required = 0, conditionalLoaded = 0, conditionalAbsent = 0;
         var resources = h.getLevel().getServer().getResourceManager().listResources("recipe", key -> TARGET.equals(key.getNamespace()) && key.getPath().endsWith(".json"));
         for (var entry : resources.entrySet()) {
-            Identifier file = entry.getKey();
+            ResourceLocation file = entry.getKey();
             JsonObject json;
             try (var reader = entry.getValue().openAsReader()) {
                 json = JsonParser.parseReader(reader).getAsJsonObject();
@@ -146,7 +113,7 @@ public final class VerificationChecks {
                 throw new IllegalStateException(file.toString(), ex);
             }
             String path = file.getPath().substring("recipe/".length(), file.getPath().length() - ".json".length());
-            var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(TARGET, path));
+            var key = ResourceLocation.fromNamespaceAndPath(TARGET, path);
             boolean loaded = manager.byKey(key).isPresent();
             if (json.has("neoforge:conditions")) {
                 if (loaded) conditionalLoaded++; else conditionalAbsent++;
@@ -163,10 +130,11 @@ public final class VerificationChecks {
     private static final List<String> PARTS = List.of("eldritch", "mage_mace", "meteorology", "taint", "tainted_shockwave", "time", "vis_shard");
 
     private static ResourceKey<SpellPart> part(String name) {
-        return ResourceKey.create(SpellPart.REGISTRY_KEY, Identifier.fromNamespaceAndPath(TARGET, name));
+        return ResourceKey.create(SpellPart.REGISTRY_KEY, ResourceLocation.fromNamespaceAndPath(TARGET, name));
     }
 
-    private static void spellParts(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void spell_parts_load(GameTestHelper h) {
         var registry = h.getLevel().registryAccess().lookupOrThrow(SpellPart.REGISTRY_KEY);
         StringBuilder seen = new StringBuilder();
         for (String name : PARTS) {
@@ -185,9 +153,8 @@ public final class VerificationChecks {
         // A fake player has no client, so mods that sync on join (Curios) send it nothing.
         FakePlayer player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "tm_check"));
         Vec3 at = h.absoluteVec(new Vec3(0.5, 2, 0.5));
-        player.snapTo(at.x, at.y, at.z, 0, 0);
+        player.moveTo(at.x, at.y, at.z, 0, 0);
         player.setGameMode(GameType.SURVIVAL);
-        player.connection.markClientLoaded(); // a player whose client never loaded takes no damage
         return player;
     }
 
@@ -202,7 +169,8 @@ public final class VerificationChecks {
         return pig;
     }
 
-    private static void taintFocus(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void taint_focus_hurts_and_afflicts(GameTestHelper h) {
         ServerPlayer player = caster(h);
         Pig pig = pig(h, 1, 1);
         float before = pig.getHealth();
@@ -217,7 +185,8 @@ public final class VerificationChecks {
         });
     }
 
-    private static void shockwaveFocus(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void shockwave_focus_hits_everything_near(GameTestHelper h) {
         ServerPlayer player = caster(h);
         Pig a = pig(h, 1, 1);
         Pig b = pig(h, 3, 3);
@@ -231,7 +200,8 @@ public final class VerificationChecks {
         });
     }
 
-    private static void maceFocus(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void mage_mace_focus_hurts(GameTestHelper h) {
         ServerPlayer player = caster(h);
         Pig pig = pig(h, 1, 1);
         float before = pig.getHealth();
@@ -243,30 +213,31 @@ public final class VerificationChecks {
         });
     }
 
-    private static void timeFocus(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void time_focus_moves_the_clock(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer player = caster(h);
-        var clock = level.dimensionTypeRegistration().value().defaultClock();
-        h.assertTrue(clock.isPresent(), "The test dimension has a world clock");
-        long before = level.getServer().clockManager().getTotalTicks(clock.get());
+        h.assertTrue(!level.dimensionType().hasFixedTime(), "The test dimension has a moving clock");
+        long before = level.getDayTime();
         cast(player, "time", List.of(SpellTarget.origin(player)));
-        long after = level.getServer().clockManager().getTotalTicks(clock.get());
+        long after = level.getDayTime();
         h.assertTrue(after - before >= 11000, "Time focus moved the clock (" + before + " -> " + after + ")");
         LOG.info("CHECKS {} time focus: clock moved {} ticks", TARGET, after - before);
         h.succeed();
     }
 
-    private static void weatherFocus(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void meteorology_focus_toggles_rain(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer player = caster(h);
-        boolean before = level.getWeatherData().isRaining();
+        boolean before = level.getLevelData().isRaining();
         cast(player, "meteorology", List.of(SpellTarget.origin(player)));
-        boolean after = level.getWeatherData().isRaining();
+        boolean after = level.getLevelData().isRaining();
         h.assertTrue(before != after, "Meteorology focus toggled rain (" + before + " -> " + after + ")");
         // The focus reads the rain level the sky shows, which takes about a second to ramp, as in the original.
         h.runAfterDelay(60, () -> {
             cast(player, "meteorology", List.of(SpellTarget.origin(player)));
-            boolean back = level.getWeatherData().isRaining();
+            boolean back = level.getLevelData().isRaining();
             h.assertTrue(back == before, "A second cast toggled it back");
             LOG.info("CHECKS {} meteorology focus: rain {} -> {} -> {}", TARGET, before, after, back);
             h.succeed();
@@ -275,10 +246,11 @@ public final class VerificationChecks {
 
     // ---- tools and gear ----
 
-    private static void katana(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void katana_charged_strike(GameTestHelper h) {
         ServerPlayer player = caster(h);
         Vec3 at = h.absoluteVec(new Vec3(1.5, 0, 0.5));
-        player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        player.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
         var pig = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 0, 2);
         ItemStack katana = new ItemStack(TMRegistry.SHADOWMETAL_KATANA.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, katana);
@@ -287,10 +259,10 @@ public final class VerificationChecks {
         int duration = katana.getUseDuration(player);
         katana.releaseUsing(h.getLevel(), player, duration - 40);
         h.assertTrue(pig.getHealth() < before, "A full charge strike hurt the pig (" + before + " -> " + pig.getHealth() + ")");
-        h.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "Shadowmetal katana applied slowness on hit");
-        h.assertTrue(player.getCooldowns().isOnCooldown(katana), "The katana went on cooldown");
+        h.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Shadowmetal katana applied slowness on hit");
+        h.assertTrue(player.getCooldowns().isOnCooldown(katana.getItem()), "The katana went on cooldown");
         LOG.info("CHECKS {} shadowmetal katana: attack {} , pig {} -> {}, slowness {}", TARGET,
-                player.getAttributeValue(Attributes.ATTACK_DAMAGE), before, pig.getHealth(), pig.hasEffect(MobEffects.SLOWNESS));
+                player.getAttributeValue(Attributes.ATTACK_DAMAGE), before, pig.getHealth(), pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN));
         h.succeed();
     }
 
@@ -302,7 +274,8 @@ public final class VerificationChecks {
         return map;
     }
 
-    private static void disassembler(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void disassembler_cycles_modes(GameTestHelper h) {
         ServerPlayer player = caster(h);
         player.setShiftKeyDown(true);
         ItemStack tool = new ItemStack(TMRegistry.THAUMIC_DISASSEMBLER.get());
@@ -319,7 +292,8 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void sash(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void sash_toggles_speed(GameTestHelper h) {
         ServerPlayer player = caster(h);
         player.setShiftKeyDown(true);
         ItemStack sash = new ItemStack(TMRegistry.VOIDWALKER_SASH.get());
@@ -331,7 +305,8 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void fortressSet(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void fortress_set_bonus(GameTestHelper h) {
         ServerPlayer player = caster(h);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMRegistry.SHADOW_FORTRESS_HELMET.get()));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMRegistry.SHADOW_FORTRESS_CHESTPLATE.get()));
@@ -348,15 +323,16 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void magicWard(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void fortress_magic_ward(GameTestHelper h) {
         var bare = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 2, 1);
         var armored = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 3, 2, 3);
         armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMRegistry.SHADOW_FORTRESS_HELMET.get()));
         armored.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMRegistry.SHADOW_FORTRESS_CHESTPLATE.get()));
         armored.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMRegistry.SHADOW_FORTRESS_LEGGINGS.get()));
         ServerLevel level = h.getLevel();
-        bare.hurtServer(level, level.damageSources().magic(), 10.0F);
-        armored.hurtServer(level, level.damageSources().magic(), 10.0F);
+        bare.hurt(level.damageSources().magic(), 10.0F);
+        armored.hurt(level.damageSources().magic(), 10.0F);
         float lostBare = bare.getMaxHealth() - bare.getHealth();
         float lostArmored = armored.getMaxHealth() - armored.getHealth();
         h.assertTrue(lostBare > 0, "Magic damage reached the unarmoured zombie");
@@ -365,7 +341,8 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void bloodlust(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void bloodlust_blood_drops(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         Pig pig = pig(h, 1, 1);
         int none = 0, max = 0, total = 0;
@@ -384,7 +361,8 @@ public final class VerificationChecks {
         h.succeed();
     }
 
-    private static void balance(GameTestHelper h) {
+    @GameTest(template = ARENA)
+    public static void tuning_defaults_and_balance(GameTestHelper h) {
         for (var e : TMTuning.DEFAULTS.entrySet()) {
             double v = TMTuning.get(e.getKey());
             h.assertTrue(v >= e.getValue().min() && v <= e.getValue().max(), "Tuning " + e.getKey() + " in range (" + v + ")");

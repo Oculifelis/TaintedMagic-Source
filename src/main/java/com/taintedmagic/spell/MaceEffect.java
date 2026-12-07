@@ -45,7 +45,7 @@ public final class MaceEffect extends AbstractEffectBehavior {
         SpellUtil.hostile(ctx, target.entity()).ifPresent(living -> {
             float damage = damagePerPower * power;
             float before = living.getHealth();
-            living.hurtServer(ctx.level(), SpellUtil.blow(ctx), damage);
+            living.hurt(SpellUtil.blow(ctx), damage);
             double dx = ctx.caster().getX() - living.getX();
             double dz = ctx.caster().getZ() - living.getZ();
             living.knockback(knockback, dx, dz);

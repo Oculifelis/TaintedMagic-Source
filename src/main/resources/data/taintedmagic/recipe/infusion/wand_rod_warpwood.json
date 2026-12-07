@@ -18,12 +18,18 @@
       "amount": 32
     }
   ],
-  "catalyst": "taintedmagic:warpwood_log",
+  "catalyst": {
+    "item": "taintedmagic:warpwood_log"
+  },
   "components": [
-    "thaumaturge:primordial_pearl",
-    "taintedmagic:shadowmetal_ingot",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:primordial_pearl"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -31,11 +37,17 @@
         }
       }
     },
-    "thaumaturge:ingot_void",
-    "thaumaturge:brain",
-    "taintedmagic:shadowmetal_ingot",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -43,7 +55,9 @@
         }
       }
     },
-    "thaumaturge:ingot_void"
+    {
+      "item": "thaumaturge:ingot_void"
+    }
   ],
   "instability": 8,
   "research": {

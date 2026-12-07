@@ -6,14 +6,10 @@ import com.taintedmagic.TMRegistry;
 import com.taintedmagic.TaintedMagic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -33,20 +29,19 @@ public final class TaintedMagicClient {
                 TMRegistry.VOID_FORTRESS_CHESTPLATE.get(), TMRegistry.VOID_FORTRESS_LEGGINGS.get());
     }
 
-    /** Picks the head, chest or legs part of the fortress model by the layer and the piece's equip slot. */
+    /** Picks the head, chest or legs part of the fortress model by the slot being drawn. */
     private static final class FortressModel implements IClientItemExtensions {
-        private HumanoidModel<HumanoidRenderState> head;
-        private HumanoidModel<HumanoidRenderState> chest;
-        private HumanoidModel<HumanoidRenderState> legs;
+        private HumanoidModel<LivingEntity> head;
+        private HumanoidModel<LivingEntity> chest;
+        private HumanoidModel<LivingEntity> legs;
 
         @Override
-        public Model getHumanoidArmorModel(ItemStack stack, EquipmentClientInfo.LayerType layer, Model original) {
-            if (layer == EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS) {
+        public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+            if (slot == EquipmentSlot.LEGS) {
                 if (legs == null) legs = bake(TTModelLayers.FORTRESS_ARMOR_LEGS);
                 return legs;
             }
-            Equippable eq = stack.get(DataComponents.EQUIPPABLE);
-            if (eq != null && eq.slot() == EquipmentSlot.HEAD) {
+            if (slot == EquipmentSlot.HEAD) {
                 if (head == null) head = bake(TTModelLayers.FORTRESS_ARMOR_HEAD);
                 return head;
             }
@@ -54,7 +49,7 @@ public final class TaintedMagicClient {
             return chest;
         }
 
-        private static HumanoidModel<HumanoidRenderState> bake(ModelLayerLocation layer) {
+        private static HumanoidModel<LivingEntity> bake(ModelLayerLocation layer) {
             return new FortressArmorModel(Minecraft.getInstance().getEntityModels().bakeLayer(layer));
         }
     }

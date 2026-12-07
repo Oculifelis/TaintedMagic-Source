@@ -4,7 +4,7 @@ import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMDataComponents.Inscription;
 import com.taintedmagic.data.TMTuning;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -12,16 +12,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -35,12 +34,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public class KatanaItem extends WeaponItem {
     public KatanaItem(Properties props) {
-        super(props);
+        super(null, Kind.BLADE, 15, props);
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.TRIDENT;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.SPEAR;
     }
 
     @Override
@@ -49,19 +48,19 @@ public class KatanaItem extends WeaponItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
-        return InteractionResult.CONSUME;
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
     @Override
-    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
         if (!(level instanceof ServerLevel server) || !(user instanceof Player player)) {
-            return true;
+            return;
         }
         int held = getUseDuration(stack, user) - remaining;
         if (held < TMTuning.get("katana.min_charge_ticks")) {
-            return false;
+            return;
         }
         double full = TMTuning.get("katana.full_charge_ticks");
         float damage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * (1 + Math.min(held / full, 1)));
@@ -75,13 +74,13 @@ public class KatanaItem extends WeaponItem {
         float dealt = 0;
         if (hit instanceof EntityHitResult eh && eh.getEntity() instanceof LivingEntity target) {
             float before = target.getHealth();
-            if (target.hurtServer(server, player.damageSources().playerAttack(player), damage)) {
+            if (target.hurt(player.damageSources().playerAttack(player), damage)) {
                 target.knockback(0.6, -look.x, -look.z);
                 applyOnHit(stack, target, player);
                 dealt = Math.max(0, before - target.getHealth());
             }
         }
-        stack.hurtAndBreak(1, player, user.getUsedItemHand());
+        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(user.getUsedItemHand()));
 
         Inscription inscription = stack.get(TMDataComponents.INSCRIPTION.get());
         if (inscription != null && held >= TMTuning.get("katana.inscription_charge_ticks") && !player.isShiftKeyDown()) {
@@ -91,8 +90,7 @@ public class KatanaItem extends WeaponItem {
                 case UNDEAD -> player.heal(dealt * (float) TMTuning.get("katana.undead_leech"));
             }
         }
-        player.getCooldowns().addCooldown(stack, (int) TMTuning.get("katana.cooldown_ticks"));
-        return true;
+        player.getCooldowns().addCooldown(this, (int) TMTuning.get("katana.cooldown_ticks"));
     }
 
     /** A burst of flame where the look ray first meets a block or a creature. Hurts creatures, never breaks blocks. */
@@ -103,7 +101,7 @@ public class KatanaItem extends WeaponItem {
         float radius = (float) TMTuning.get("katana.fire_radius");
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius),
                 e -> e != player && e.isAlive())) {
-            if (e.hurtServer(level, player.damageSources().indirectMagic(player, player), damage * (float) TMTuning.get("katana.fire_fraction"))) {
+            if (e.hurt(player.damageSources().indirectMagic(player, player), damage * (float) TMTuning.get("katana.fire_fraction"))) {
                 e.igniteForSeconds((float) TMTuning.get("katana.fire_seconds"));
             }
         }
@@ -123,7 +121,7 @@ public class KatanaItem extends WeaponItem {
             if (to.length() > range || to.normalize().dot(look) < cos) {
                 continue;
             }
-            if (e.hurtServer(level, player.damageSources().indirectMagic(player, player), damage * (float) TMTuning.get("katana.taint_fraction"))) {
+            if (e.hurt(player.damageSources().indirectMagic(player, player), damage * (float) TMTuning.get("katana.taint_fraction"))) {
                 e.addEffect(new MobEffectInstance(TTMobEffects.FLUX_TAINT, (int) TMTuning.get("katana.taint_effect_ticks"), 0), player);
             }
         }
@@ -135,12 +133,12 @@ public class KatanaItem extends WeaponItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, out, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> out, TooltipFlag flag) {
+        super.appendHoverText(stack, context, out, flag);
         Inscription inscription = stack.get(TMDataComponents.INSCRIPTION.get());
         if (inscription != null) {
-            out.accept(Component.translatable("tooltip.taintedmagic.inscription." + inscription.getSerializedName()).withStyle(ChatFormatting.GOLD));
+            out.add(Component.translatable("tooltip.taintedmagic.inscription." + inscription.getSerializedName()).withStyle(ChatFormatting.GOLD));
         }
-        out.accept(Component.translatable("tooltip.taintedmagic.katana").withStyle(ChatFormatting.DARK_GRAY));
+        out.add(Component.translatable("tooltip.taintedmagic.katana").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

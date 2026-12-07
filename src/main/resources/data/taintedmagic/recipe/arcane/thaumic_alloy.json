@@ -11,9 +11,15 @@
     }
   ],
   "key": {
-    "A": "thaumaturge:ingot_thaumium",
-    "B": "thaumaturge:ingot_void",
-    "C": "minecraft:diamond"
+    "A": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "B": {
+      "item": "thaumaturge:ingot_void"
+    },
+    "C": {
+      "item": "minecraft:diamond"
+    }
   },
   "pattern": [
     "BAB",

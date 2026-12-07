@@ -59,7 +59,7 @@ public final class ShockwaveEffect extends AbstractEffectBehavior {
             if (living == ctx.caster() || ctx.isAlly(living) || living.distanceToSqr(centre) > radius * radius) {
                 continue;
             }
-            living.hurtServer(ctx.level(), SpellUtil.magic(ctx), damagePerPower * power);
+            living.hurt(SpellUtil.magic(ctx), damagePerPower * power);
             Vec3 away = living.position().subtract(centre);
             if (away.lengthSqr() > 1.0E-4) {
                 living.knockback(knockback, -away.x, -away.z);

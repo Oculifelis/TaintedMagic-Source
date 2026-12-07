@@ -14,17 +14,31 @@
       "amount": 16
     }
   ],
-  "catalyst": "#taintedmagic:katanas",
+  "catalyst": {
+    "tag": "taintedmagic:katanas"
+  },
   "catalyst_patch": {
     "taintedmagic:inscription": "undead"
   },
   "components": [
-    "thaumaturge:brain",
-    "minecraft:bone",
-    "minecraft:rotten_flesh",
-    "minecraft:fermented_spider_eye",
-    "thaumaturge:focus_1",
-    "thaumaturge:bath_salts"
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "thaumaturge:focus_1"
+    },
+    {
+      "item": "thaumaturge:bath_salts"
+    }
   ],
   "instability": 8,
   "research": {

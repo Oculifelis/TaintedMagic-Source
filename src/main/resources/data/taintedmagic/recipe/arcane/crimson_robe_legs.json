@@ -27,9 +27,15 @@
     }
   ],
   "key": {
-    "A": "taintedmagic:crimson_cloth",
-    "B": "minecraft:gold_ingot",
-    "C": "minecraft:iron_ingot"
+    "A": {
+      "item": "taintedmagic:crimson_cloth"
+    },
+    "B": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "minecraft:iron_ingot"
+    }
   },
   "pattern": [
     "ABA",

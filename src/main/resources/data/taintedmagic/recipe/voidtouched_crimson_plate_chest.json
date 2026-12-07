@@ -1,8 +1,12 @@
 {
-  "type": "minecraft:crafting_transmute",
+  "type": "taintedmagic:crafting_transmute",
   "category": "equipment",
-  "input": "thaumaturge:crimson_plate_chest",
-  "material": "taintedmagic:voidsent_blood",
+  "input": {
+    "item": "thaumaturge:crimson_plate_chest"
+  },
+  "material": {
+    "item": "taintedmagic:voidsent_blood"
+  },
   "result": {
     "id": "thaumaturge:crimson_plate_chest",
     "components": {

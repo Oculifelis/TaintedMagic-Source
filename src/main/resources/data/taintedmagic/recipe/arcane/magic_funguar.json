@@ -27,11 +27,21 @@
     }
   ],
   "ingredients": [
-    "thaumaturge:vishroom",
-    "thaumaturge:essentia_crystal",
-    "minecraft:brown_mushroom",
-    "minecraft:red_mushroom",
-    "minecraft:blaze_powder"
+    {
+      "item": "thaumaturge:vishroom"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "minecraft:red_mushroom"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
   ],
   "research": {
     "entry": "taintedmagic:magic_funguar",

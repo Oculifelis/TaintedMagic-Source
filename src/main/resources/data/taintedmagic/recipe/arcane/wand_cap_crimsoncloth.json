@@ -19,8 +19,12 @@
     }
   ],
   "key": {
-    "C": "taintedmagic:crimson_cloth",
-    "S": "thaumaturge:salis_mundus"
+    "C": {
+      "item": "taintedmagic:crimson_cloth"
+    },
+    "S": {
+      "item": "thaumaturge:salis_mundus"
+    }
   },
   "pattern": [
     "CCC",

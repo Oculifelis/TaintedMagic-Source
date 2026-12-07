@@ -2,21 +2,19 @@ package com.taintedmagic.item;
 
 import com.leclowndu93150.thaumaturge.api.items.IVisDiscountGear;
 import com.taintedmagic.TMDataComponents;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.Level;
 
 /**
- * Armour, goggles and baubles. Everything they do is read from components on the stack (vis discount, self repair,
- * damage ward, Thaumaturge's warp/runic/revealing), so a datapack or a recipe patch can change any piece.
+ * Goggles-free gear, baubles, blades and tools. Everything they do is read from components on the stack (vis discount,
+ * self repair, damage ward, Thaumaturge's warp/runic/revealing), so a datapack or a recipe patch can change any piece.
+ * Armour pieces use {@link GearArmorItem}, which shares these helpers.
  */
 public class GearItem extends Item implements IVisDiscountGear {
     public GearItem(Properties props) {
@@ -25,25 +23,40 @@ public class GearItem extends Item implements IVisDiscountGear {
 
     @Override
     public int getVisDiscount(ItemStack stack) {
-        return stack.getOrDefault(TMDataComponents.VIS_DISCOUNT.get(), 0);
+        return visDiscount(stack);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
+        selfRepair(stack, level, owner);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> out, TooltipFlag flag) {
+        gearTooltip(stack, out);
+    }
+
+    static int visDiscount(ItemStack stack) {
+        return stack.getOrDefault(TMDataComponents.VIS_DISCOUNT.get(), 0);
+    }
+
+    static void selfRepair(ItemStack stack, Level level, Entity owner) {
+        if (level.isClientSide()) {
+            return;
+        }
         Integer every = stack.get(TMDataComponents.SELF_REPAIR.get());
         if (every != null && stack.isDamaged() && owner.tickCount % every == 0) {
             stack.setDamageValue(stack.getDamageValue() - 1);
         }
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
-        int discount = getVisDiscount(stack);
+    static void gearTooltip(ItemStack stack, List<Component> out) {
+        int discount = visDiscount(stack);
         if (discount > 0) {
-            out.accept(Component.translatable("tooltip.taintedmagic.vis_discount", discount).withStyle(ChatFormatting.DARK_PURPLE));
+            out.add(Component.translatable("tooltip.taintedmagic.vis_discount", discount).withStyle(ChatFormatting.DARK_PURPLE));
         }
         if (stack.has(TMDataComponents.SELF_REPAIR.get())) {
-            out.accept(Component.translatable("tooltip.taintedmagic.self_repair").withStyle(ChatFormatting.DARK_GRAY));
+            out.add(Component.translatable("tooltip.taintedmagic.self_repair").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 }

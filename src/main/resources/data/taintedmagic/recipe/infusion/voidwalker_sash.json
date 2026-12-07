@@ -22,16 +22,34 @@
       "amount": 10
     }
   ],
-  "catalyst": "thaumaturge:girdle_fancy",
+  "catalyst": {
+    "item": "thaumaturge:girdle_fancy"
+  },
   "components": [
-    "thaumaturge:primordial_pearl",
-    "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot",
-    "thaumaturge:ingot_void",
-    "taintedmagic:shadow_cloth",
-    "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot",
-    "thaumaturge:ingot_void"
+    {
+      "item": "thaumaturge:primordial_pearl"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "taintedmagic:shadow_cloth"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
   ],
   "instability": 7,
   "research": {

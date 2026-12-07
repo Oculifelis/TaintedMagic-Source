@@ -14,13 +14,19 @@
       "amount": 16
     }
   ],
-  "catalyst": "taintedmagic:void_fortress_helmet",
+  "catalyst": {
+    "item": "taintedmagic:void_fortress_helmet"
+  },
   "catalyst_patch": {
     "thaumaturge:goggles_upgrade": {}
   },
   "components": [
-    "#c:slime_balls",
-    "thaumaturge:goggles_revealing"
+    {
+      "tag": "c:slime_balls"
+    },
+    {
+      "item": "thaumaturge:goggles_revealing"
+    }
   ],
   "instability": 5,
   "research": {

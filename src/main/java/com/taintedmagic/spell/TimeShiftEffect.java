@@ -34,10 +34,13 @@ public final class TimeShiftEffect extends AbstractEffectBehavior {
         if (index != 0) {
             return;
         }
-        // 26.1 keeps time on per-dimension world clocks; dimensions without one (the Nether, the End) are unaffected.
-        ctx.level().dimensionTypeRegistration().value().defaultClock().ifPresent(clock -> {
-            ctx.level().getServer().clockManager().addTicks(clock, ticks);
-            ctx.fx().burst(ctx.part().fx(), target.position(), target.direction(), ctx.color());
-        });
+        // Dimensions with fixed time (the Nether, the End) are unaffected; elsewhere every world's clock moves, as with /time add.
+        if (ctx.level().dimensionType().hasFixedTime()) {
+            return;
+        }
+        for (net.minecraft.server.level.ServerLevel level : ctx.level().getServer().getAllLevels()) {
+            level.setDayTime(level.getDayTime() + ticks);
+        }
+        ctx.fx().burst(ctx.part().fx(), target.position(), target.direction(), ctx.color());
     }
 }

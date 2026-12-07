@@ -19,7 +19,9 @@
     }
   ],
   "key": {
-    "F": "thaumaturge:fabric"
+    "F": {
+      "item": "thaumaturge:fabric"
+    }
   },
   "pattern": [
     "FFF",

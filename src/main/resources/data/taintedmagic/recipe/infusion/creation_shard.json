@@ -14,15 +14,31 @@
       "amount": 64
     }
   ],
-  "catalyst": "thaumaturge:primordial_pearl",
+  "catalyst": {
+    "item": "thaumaturge:primordial_pearl"
+  },
   "components": [
-    "minecraft:nether_star",
-    "thaumaturge:crystal_aer",
-    "thaumaturge:crystal_aqua",
-    "thaumaturge:crystal_ignis",
-    "thaumaturge:crystal_ordo",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:crystal_terra"
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:crystal_aqua"
+    },
+    {
+      "item": "thaumaturge:crystal_ignis"
+    },
+    {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:crystal_terra"
+    }
   ],
   "instability": 8,
   "research": {

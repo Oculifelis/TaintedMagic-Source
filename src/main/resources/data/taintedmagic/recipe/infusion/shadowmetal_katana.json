@@ -22,20 +22,46 @@
       "amount": 46
     }
   ],
-  "catalyst": "taintedmagic:shadowmetal_sword",
+  "catalyst": {
+    "item": "taintedmagic:shadowmetal_sword"
+  },
   "components": [
-    "minecraft:obsidian",
-    "taintedmagic:shadowmetal_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "taintedmagic:shadowmetal_ingot",
-    "minecraft:obsidian",
-    "taintedmagic:shadowmetal_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "taintedmagic:shadowmetal_ingot"
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    }
   ],
   "instability": 7,
   "research": {

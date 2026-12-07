@@ -27,8 +27,12 @@
     }
   ],
   "key": {
-    "P": "thaumaturge:primordial_pearl",
-    "R": "taintedmagic:wand_rod_warpwood"
+    "P": {
+      "item": "thaumaturge:primordial_pearl"
+    },
+    "R": {
+      "item": "taintedmagic:wand_rod_warpwood"
+    }
   },
   "pattern": [
     "  P",

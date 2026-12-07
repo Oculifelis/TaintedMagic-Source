@@ -14,10 +14,12 @@
       "amount": 8
     }
   ],
-  "catalyst": "#minecraft:saplings",
+  "catalyst": {
+    "tag": "minecraft:saplings"
+  },
   "components": [
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -25,9 +27,11 @@
         }
       }
     },
-    "thaumaturge:brain",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:brain"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -35,7 +39,9 @@
         }
       }
     },
-    "thaumaturge:brain"
+    {
+      "item": "thaumaturge:brain"
+    }
   ],
   "instability": 3,
   "research": {

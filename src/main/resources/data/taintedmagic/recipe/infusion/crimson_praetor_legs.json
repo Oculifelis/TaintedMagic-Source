@@ -18,16 +18,34 @@
       "amount": 4
     }
   ],
-  "catalyst": "thaumaturge:crimson_plate_legs",
+  "catalyst": {
+    "item": "thaumaturge:crimson_plate_legs"
+  },
   "components": [
-    "minecraft:gold_ingot",
-    "taintedmagic:crimson_plating",
-    "taintedmagic:crimson_cloth",
-    "taintedmagic:crimson_plating",
-    "minecraft:gold_ingot",
-    "taintedmagic:crimson_plating",
-    "taintedmagic:crimson_cloth",
-    "taintedmagic:crimson_plating"
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    },
+    {
+      "item": "taintedmagic:crimson_cloth"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    },
+    {
+      "item": "taintedmagic:crimson_cloth"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    }
   ],
   "instability": 6,
   "research": {

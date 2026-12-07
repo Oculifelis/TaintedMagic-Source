@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#taintedmagic:warpwood_logs"
+    {
+      "tag": "taintedmagic:warpwood_logs"
+    }
   ],
   "result": {
     "id": "taintedmagic:warpwood_planks",

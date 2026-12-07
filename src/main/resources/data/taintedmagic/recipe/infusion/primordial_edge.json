@@ -22,15 +22,31 @@
       "amount": 56
     }
   ],
-  "catalyst": "thaumaturge:void_sword",
+  "catalyst": {
+    "item": "thaumaturge:void_sword"
+  },
   "components": [
-    "thaumaturge:primal_crusher",
-    "thaumaturge:crystal_aer",
-    "thaumaturge:crystal_aqua",
-    "thaumaturge:crystal_ignis",
-    "thaumaturge:crystal_ordo",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:crystal_terra"
+    {
+      "item": "thaumaturge:primal_crusher"
+    },
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:crystal_aqua"
+    },
+    {
+      "item": "thaumaturge:crystal_ignis"
+    },
+    {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:crystal_terra"
+    }
   ],
   "instability": 8,
   "research": {

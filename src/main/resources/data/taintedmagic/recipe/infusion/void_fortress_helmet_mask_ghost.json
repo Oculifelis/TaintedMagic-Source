@@ -14,17 +14,31 @@
       "amount": 16
     }
   ],
-  "catalyst": "taintedmagic:void_fortress_helmet",
+  "catalyst": {
+    "item": "taintedmagic:void_fortress_helmet"
+  },
   "catalyst_patch": {
     "thaumaturge:fortress_mask": 1
   },
   "components": [
-    "minecraft:bone_meal",
-    "minecraft:iron_ingot",
-    "minecraft:leather",
-    "minecraft:poisonous_potato",
-    "minecraft:wither_skeleton_skull",
-    "minecraft:iron_ingot"
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:poisonous_potato"
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
   ],
   "instability": 8,
   "research": {

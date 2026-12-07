@@ -15,9 +15,15 @@
     }
   ],
   "key": {
-    "A": "thaumaturge:ingot_void",
-    "B": "thaumaturge:essentia_crystalizer",
-    "C": "#minecraft:logs"
+    "A": {
+      "item": "thaumaturge:ingot_void"
+    },
+    "B": {
+      "item": "thaumaturge:essentia_crystalizer"
+    },
+    "C": {
+      "tag": "minecraft:logs"
+    }
   },
   "pattern": [
     "  A",

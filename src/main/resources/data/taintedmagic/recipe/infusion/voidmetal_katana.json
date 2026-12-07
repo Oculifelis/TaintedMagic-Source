@@ -22,20 +22,46 @@
       "amount": 12
     }
   ],
-  "catalyst": "thaumaturge:void_sword",
+  "catalyst": {
+    "item": "thaumaturge:void_sword"
+  },
   "components": [
-    "minecraft:obsidian",
-    "thaumaturge:ingot_void",
-    "minecraft:gold_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "thaumaturge:ingot_void",
-    "minecraft:obsidian",
-    "thaumaturge:ingot_void",
-    "minecraft:gold_ingot",
-    "minecraft:emerald",
-    "minecraft:iron_ingot",
-    "thaumaturge:ingot_void"
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
   ],
   "instability": 6,
   "research": {

@@ -14,14 +14,18 @@
       "amount": 16
     }
   ],
-  "catalyst": "#taintedmagic:katanas",
+  "catalyst": {
+    "tag": "taintedmagic:katanas"
+  },
   "catalyst_patch": {
     "taintedmagic:inscription": "taint"
   },
   "components": [
-    "thaumaturge:focus_1",
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "item": "thaumaturge:focus_1"
+    },
+    {
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -29,10 +33,18 @@
         }
       }
     },
-    "thaumaturge:jar_normal",
-    "thaumaturge:vishroom",
-    "thaumaturge:bottle_taint",
-    "thaumaturge:tainted_goo"
+    {
+      "item": "thaumaturge:jar_normal"
+    },
+    {
+      "item": "thaumaturge:vishroom"
+    },
+    {
+      "item": "thaumaturge:bottle_taint"
+    },
+    {
+      "item": "thaumaturge:tainted_goo"
+    }
   ],
   "instability": 8,
   "research": {

@@ -27,8 +27,12 @@
     }
   ],
   "key": {
-    "I": "taintedmagic:shadowmetal_ingot",
-    "F": "thaumaturge:fabric"
+    "I": {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    "F": {
+      "item": "thaumaturge:fabric"
+    }
   },
   "pattern": [
     " I ",

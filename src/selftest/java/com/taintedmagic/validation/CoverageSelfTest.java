@@ -8,7 +8,7 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -131,8 +131,8 @@ public final class CoverageSelfTest {
                 try (Reader reader = entry.getValue().openAsReader()) { data = JsonParser.parseReader(reader).getAsJsonObject(); }
                 var decoded = ICondition.getConditionally(Recipe.CODEC, ops, data);
                 String path = entry.getKey().getPath();
-                var id = Identifier.fromNamespaceAndPath(MOD, path.substring("recipe/".length(), path.length() - 5));
-                boolean loaded = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id)).isPresent();
+                var id = ResourceLocation.fromNamespaceAndPath(MOD, path.substring("recipe/".length(), path.length() - 5));
+                boolean loaded = server.getRecipeManager().byKey(id).isPresent();
                 require(loaded == decoded.isPresent(), "recipe load disagrees with codec/conditions");
                 if (decoded.isEmpty()) counts.compute("conditionalRecipes", (key, value) -> value + 1);
             });
@@ -149,8 +149,8 @@ public final class CoverageSelfTest {
                 try {
                     level.setBlock(pos, block.defaultBlockState(), 2);
                     require(level.getBlockState(pos).is(block), "block did not place");
-                    var key = block.getLootTable().orElse(null);
-                    if (key == null || key.identifier().toString().equals("minecraft:empty")) {
+                    var key = block.getLootTable();
+                    if (key == null || key.location().toString().equals("minecraft:empty")) {
                         require(block.asItem() == Items.AIR, "item-bearing block has no loot table");
                         counts.merge("intentionalNoLoot", 1, Integer::sum);
                         return;
@@ -158,7 +158,7 @@ public final class CoverageSelfTest {
                     var table = server.reloadableRegistries().getLootTable(key);
                     require(table != LootTable.EMPTY, "loot table missing or failed to parse: " + key);
                     Set<String> allowed = new HashSet<>();
-                    String tableId = key.identifier().toString();
+                    String tableId = key.location().toString();
                     String[] parts = tableId.split(":", 2);
                     JsonObject data = json("data/" + parts[0] + "/loot_table/" + parts[1] + ".json");
                     collectLootItems(data, allowed);
@@ -188,8 +188,8 @@ public final class CoverageSelfTest {
             for (Item item : items) test("item " + BuiltInRegistries.ITEM.getKey(item), () -> {
                 String key = item.getDescriptionId();
                 require(lang.has(key) && !lang.get(key).getAsString().isBlank() && !lang.get(key).getAsString().equals(key), "missing English name: " + key);
-                String id = BuiltInRegistries.ITEM.getKey(item).toString();
-                itemDefinition(json(assetPath("items", id)));
+                // 1.21.1 has no item definitions; each item's model is models/item/<name>.json, with overrides for variants.
+                model(MOD + ":item/" + BuiltInRegistries.ITEM.getKey(item).getPath(), new HashSet<>());
             });
         } catch (Throwable failure) {
             errors.add("suite: " + failure);

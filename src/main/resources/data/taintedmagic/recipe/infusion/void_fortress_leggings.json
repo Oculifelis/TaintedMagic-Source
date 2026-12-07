@@ -22,13 +22,25 @@
       "amount": 20
     }
   ],
-  "catalyst": "thaumaturge:void_legs",
+  "catalyst": {
+    "item": "thaumaturge:void_legs"
+  },
   "components": [
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "minecraft:gold_ingot",
-    "minecraft:leather"
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:leather"
+    }
   ],
   "instability": 6,
   "research": {

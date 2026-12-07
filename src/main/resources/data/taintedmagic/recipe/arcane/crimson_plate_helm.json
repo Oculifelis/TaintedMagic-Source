@@ -27,8 +27,12 @@
     }
   ],
   "key": {
-    "A": "taintedmagic:crimson_plating",
-    "B": "taintedmagic:crimson_cloth"
+    "A": {
+      "item": "taintedmagic:crimson_plating"
+    },
+    "B": {
+      "item": "taintedmagic:crimson_cloth"
+    }
   },
   "pattern": [
     "ABA",

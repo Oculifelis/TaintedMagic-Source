@@ -1,8 +1,12 @@
 {
-  "type": "minecraft:crafting_transmute",
+  "type": "taintedmagic:crafting_transmute",
   "category": "equipment",
-  "input": "thaumaturge:crimson_boots",
-  "material": "taintedmagic:voidsent_blood",
+  "input": {
+    "item": "thaumaturge:crimson_boots"
+  },
+  "material": {
+    "item": "taintedmagic:voidsent_blood"
+  },
   "result": {
     "id": "thaumaturge:crimson_boots",
     "components": {

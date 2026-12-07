@@ -6,7 +6,9 @@
     "##"
   ],
   "key": {
-    "#": "taintedmagic:stripped_warpwood_log"
+    "#": {
+      "item": "taintedmagic:stripped_warpwood_log"
+    }
   },
   "result": {
     "id": "taintedmagic:stripped_warpwood_wood",

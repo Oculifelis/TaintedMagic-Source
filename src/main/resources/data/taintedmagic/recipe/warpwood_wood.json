@@ -6,7 +6,9 @@
     "##"
   ],
   "key": {
-    "#": "taintedmagic:warpwood_log"
+    "#": {
+      "item": "taintedmagic:warpwood_log"
+    }
   },
   "result": {
     "id": "taintedmagic:warpwood_wood",

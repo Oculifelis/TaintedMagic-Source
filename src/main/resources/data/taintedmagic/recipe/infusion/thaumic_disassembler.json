@@ -18,16 +18,34 @@
       "amount": 16
     }
   ],
-  "catalyst": "#c:ingots/thaumic_alloy",
+  "catalyst": {
+    "item": "taintedmagic:thaumic_alloy"
+  },
   "components": [
-    "thaumaturge:void_pickaxe",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:void_shovel",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:void_sword",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:void_axe",
-    "thaumaturge:ingot_thaumium"
+    {
+      "item": "thaumaturge:void_pickaxe"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:void_shovel"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:void_sword"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:void_axe"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
   ],
   "instability": 3,
   "research": {

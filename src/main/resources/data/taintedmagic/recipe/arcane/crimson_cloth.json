@@ -27,8 +27,12 @@
     }
   ],
   "key": {
-    "B": "taintedmagic:crystal_blood",
-    "F": "thaumaturge:fabric"
+    "B": {
+      "item": "taintedmagic:crystal_blood"
+    },
+    "F": {
+      "item": "thaumaturge:fabric"
+    }
   },
   "pattern": [
     " B ",

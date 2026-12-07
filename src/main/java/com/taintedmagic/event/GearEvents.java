@@ -10,7 +10,7 @@ import com.taintedmagic.item.SashItem;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,9 +47,9 @@ public final class GearEvents {
     /** Warp afflictions a Grinning Devil mask can turn away. */
     public static final TagKey<MobEffect> WARP_AFFLICTIONS = TagKey.create(Registries.MOB_EFFECT, TaintedMagic.id("warp_afflictions"));
 
-    private static final Identifier SET_ARMOR = TaintedMagic.id("fortress_set_armor");
-    private static final Identifier SET_TOUGHNESS = TaintedMagic.id("fortress_set_toughness");
-    private static final Identifier SASH_SPEED = TaintedMagic.id("voidwalker_sash_speed");
+    private static final ResourceLocation SET_ARMOR = TaintedMagic.id("fortress_set_armor");
+    private static final ResourceLocation SET_TOUGHNESS = TaintedMagic.id("fortress_set_toughness");
+    private static final ResourceLocation SASH_SPEED = TaintedMagic.id("voidwalker_sash_speed");
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final int MASK_DEVIL = 0;
     private static final int MASK_GHOST = 1;
@@ -100,7 +100,7 @@ public final class GearEvents {
 
     private static void onDamageDealt(LivingDamageEvent.Post event) {
         if (event.getSource().getEntity() instanceof Player player && !player.level().isClientSide() && mask(player) == MASK_FIEND
-                && player.getRandom().nextFloat() < event.getInflictedDamage() / (float) TMTuning.get("mask.fiend_chance_divisor")) {
+                && player.getRandom().nextFloat() < event.getNewDamage() / (float) TMTuning.get("mask.fiend_chance_divisor")) {
             player.heal((float) TMTuning.get("mask.fiend_heal"));
         }
     }
@@ -157,7 +157,7 @@ public final class GearEvents {
         return false;
     }
 
-    private static void setModifier(Player player, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation op) {
+    private static void setModifier(Player player, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation op) {
         AttributeInstance inst = player.getAttribute(attribute);
         if (inst == null) {
             return;

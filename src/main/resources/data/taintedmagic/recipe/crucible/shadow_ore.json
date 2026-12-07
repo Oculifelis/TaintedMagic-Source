@@ -18,7 +18,9 @@
       "amount": 8
     }
   ],
-  "catalyst": "minecraft:stone",
+  "catalyst": {
+    "item": "minecraft:stone"
+  },
   "research": {
     "entry": "taintedmagic:shadowmetal"
   },

@@ -22,13 +22,25 @@
       "amount": 22
     }
   ],
-  "catalyst": "thaumaturge:void_helm",
+  "catalyst": {
+    "item": "thaumaturge:void_helm"
+  },
   "components": [
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:emerald"
+    {
+      "item": "taintedmagic:shadowmetal_block"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_block"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    }
   ],
   "instability": 7,
   "research": {

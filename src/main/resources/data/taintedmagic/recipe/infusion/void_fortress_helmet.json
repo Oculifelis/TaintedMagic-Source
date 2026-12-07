@@ -22,13 +22,25 @@
       "amount": 16
     }
   ],
-  "catalyst": "thaumaturge:void_helm",
+  "catalyst": {
+    "item": "thaumaturge:void_helm"
+  },
   "components": [
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:emerald"
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:emerald"
+    }
   ],
   "instability": 6,
   "research": {

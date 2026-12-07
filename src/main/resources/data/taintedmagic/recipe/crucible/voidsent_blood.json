@@ -18,7 +18,9 @@
       "amount": 8
     }
   ],
-  "catalyst": "taintedmagic:crystal_blood",
+  "catalyst": {
+    "item": "taintedmagic:crystal_blood"
+  },
   "research": {
     "entry": "taintedmagic:voidsent_blood"
   },

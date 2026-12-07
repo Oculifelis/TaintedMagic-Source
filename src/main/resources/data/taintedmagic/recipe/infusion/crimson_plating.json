@@ -14,12 +14,22 @@
       "amount": 8
     }
   ],
-  "catalyst": "minecraft:iron_ingot",
+  "catalyst": {
+    "item": "minecraft:iron_ingot"
+  },
   "components": [
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crystal_blood"
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    }
   ],
   "instability": 2,
   "research": {

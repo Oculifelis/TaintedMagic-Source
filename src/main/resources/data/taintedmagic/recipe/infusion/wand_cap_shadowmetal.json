@@ -22,10 +22,12 @@
       "amount": 32
     }
   ],
-  "catalyst": "thaumaturge:wand_cap_void",
+  "catalyst": {
+    "item": "thaumaturge:wand_cap_void"
+  },
   "components": [
     {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
       "components": {
         "thaumaturge:crystal_aspect": {
@@ -33,13 +35,27 @@
         }
       }
     },
-    "taintedmagic:shadowmetal_ingot",
-    "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot",
-    "thaumaturge:primordial_pearl",
-    "taintedmagic:shadowmetal_ingot",
-    "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot"
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "thaumaturge:primordial_pearl"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    }
   ],
   "instability": 8,
   "research": {

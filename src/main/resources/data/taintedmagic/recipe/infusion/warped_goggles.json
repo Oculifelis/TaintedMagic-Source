@@ -18,10 +18,16 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:goggles_revealing",
+  "catalyst": {
+    "item": "thaumaturge:goggles_revealing"
+  },
   "components": [
-    "taintedmagic:shadowmetal_ingot",
-    "taintedmagic:shadowmetal_ingot"
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    {
+      "item": "taintedmagic:shadowmetal_ingot"
+    }
   ],
   "instability": 3,
   "research": {

@@ -22,16 +22,34 @@
       "amount": 32
     }
   ],
-  "catalyst": "thaumaturge:void_sword",
+  "catalyst": {
+    "item": "thaumaturge:void_sword"
+  },
   "components": [
-    "taintedmagic:crystal_dagger",
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crimson_plating",
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crimson_cloth",
-    "taintedmagic:crystal_blood",
-    "taintedmagic:crimson_plating",
-    "taintedmagic:crystal_blood"
+    {
+      "item": "taintedmagic:crystal_dagger"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crimson_cloth"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    },
+    {
+      "item": "taintedmagic:crimson_plating"
+    },
+    {
+      "item": "taintedmagic:crystal_blood"
+    }
   ],
   "instability": 7,
   "research": {

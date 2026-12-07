@@ -1,16 +1,17 @@
 package com.taintedmagic.item;
 
+import com.taintedmagic.TMMaterials;
 import com.taintedmagic.data.TMTuning;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,12 +22,12 @@ import net.minecraft.world.phys.Vec3;
  */
 public class PrimordialEdgeItem extends WeaponItem {
     public PrimordialEdgeItem(Properties props) {
-        super(props);
+        super(TMMaterials.PRIMAL, Kind.BLADE, props);
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.BLOCK;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.BLOCK;
     }
 
     @Override
@@ -35,9 +36,9 @@ public class PrimordialEdgeItem extends WeaponItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
-        return InteractionResult.CONSUME;
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
     @Override
@@ -56,7 +57,7 @@ public class PrimordialEdgeItem extends WeaponItem {
             Vec3 to = centre.subtract(e.position()).scale(1 / 20.0);
             double d = to.length();
             if (e instanceof LivingEntity living && !e.isInvulnerable() && e.distanceTo(user) < 2.0) {
-                living.hurtServer(server, user.damageSources().indirectMagic(user, user), damage);
+                living.hurt(user.damageSources().indirectMagic(user, user), damage);
             }
             double strength = 1.0 - d;
             if (strength > 0 && d > 1.0E-4) {

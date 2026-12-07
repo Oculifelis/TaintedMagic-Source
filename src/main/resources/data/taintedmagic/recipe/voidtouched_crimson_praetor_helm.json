@@ -1,8 +1,12 @@
 {
-  "type": "minecraft:crafting_transmute",
+  "type": "taintedmagic:crafting_transmute",
   "category": "equipment",
-  "input": "thaumaturge:crimson_praetor_helm",
-  "material": "taintedmagic:voidsent_blood",
+  "input": {
+    "item": "thaumaturge:crimson_praetor_helm"
+  },
+  "material": {
+    "item": "taintedmagic:voidsent_blood"
+  },
   "result": {
     "id": "thaumaturge:crimson_praetor_helm",
     "components": {

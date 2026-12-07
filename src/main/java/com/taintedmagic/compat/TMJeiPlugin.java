@@ -6,7 +6,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * JEI: information pages for the items that come from drops, trees or a use mechanic rather than a recipe. Every
@@ -19,7 +19,7 @@ public final class TMJeiPlugin implements IModPlugin {
             "voidwalker_sash", "thaumic_disassembler", "warped_shard", "fluxed_shard"};
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return TaintedMagic.id("jei");
     }
 

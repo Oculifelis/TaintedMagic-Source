@@ -27,7 +27,9 @@
     }
   ],
   "key": {
-    "A": "taintedmagic:crimson_cloth"
+    "A": {
+      "item": "taintedmagic:crimson_cloth"
+    }
   },
   "pattern": [
     "A A",

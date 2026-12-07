@@ -1,15 +1,14 @@
 package com.taintedmagic.item;
 
 import com.taintedmagic.TMDataComponents;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Voidwalker's Sash: a Curios belt. Sneak-use flips its speed mode, which only matters with Voidwalker boots on. */
@@ -23,25 +22,25 @@ public class SashItem extends GearItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) {
+            return InteractionResultHolder.pass(stack);
+        }
         if (!level.isClientSide()) {
             boolean on = !speedMode(stack);
             stack.set(TMDataComponents.SASH_SPEED.get(), on);
-            player.sendOverlayMessage(Component.translatable(on ? "tooltip.taintedmagic.sash.on" : "tooltip.taintedmagic.sash.off"));
+            player.displayClientMessage(Component.translatable(on ? "tooltip.taintedmagic.sash.on" : "tooltip.taintedmagic.sash.off"), true);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> out, TooltipFlag flag) {
         boolean on = speedMode(stack);
-        out.accept(Component.translatable("tooltip.taintedmagic.sash.mode").withStyle(ChatFormatting.GRAY)
+        out.add(Component.translatable("tooltip.taintedmagic.sash.mode").withStyle(ChatFormatting.GRAY)
                 .append(" ").append(Component.translatable(on ? "tooltip.taintedmagic.sash.on" : "tooltip.taintedmagic.sash.off")
                         .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED)));
-        super.appendHoverText(stack, context, display, out, flag);
+        super.appendHoverText(stack, context, out, flag);
     }
 }

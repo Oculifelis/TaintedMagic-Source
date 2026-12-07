@@ -21,12 +21,9 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.Weapon;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import com.taintedmagic.item.GearItem;
 import com.taintedmagic.item.SashItem;
 import com.taintedmagic.wand.WarpwoodCore;
@@ -34,15 +31,21 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import com.taintedmagic.item.GearArmorItem;
+import com.taintedmagic.item.WeaponItem.Kind;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -54,7 +57,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
@@ -113,12 +116,11 @@ public final class TMRegistry {
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(2.0F, 5.0F).sound(SoundType.WOOD).lightLevel(s -> 3).ignitedByLava());
     public static final DeferredBlock<Block> WARPWOOD_PLANKS = block("warpwood_planks", Block::new,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
-    public static final DeferredBlock<UntintedParticleLeavesBlock> WARPWOOD_LEAVES = block("warpwood_leaves",
-            p -> new UntintedParticleLeavesBlock(0.01F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF9A4CB0), p),
+    public static final DeferredBlock<LeavesBlock> WARPWOOD_LEAVES = block("warpwood_leaves", LeavesBlock::new,
             p -> p.mapColor(MapColor.COLOR_MAGENTA).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().ignitedByLava()
                     .pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<SaplingBlock> WARPWOOD_SAPLING = block("warpwood_sapling", p -> new SaplingBlock(WARPWOOD_GROWER, p),
-            p -> p.mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
+            p -> p.mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
 
     // ---- materials ------------------------------------------------------------------------------------------
     public static final DeferredItem<Item> SHADOWMETAL_INGOT = item("shadowmetal_ingot", p -> p.rarity(Rarity.UNCOMMON));
@@ -134,31 +136,31 @@ public final class TMRegistry {
     public static final DeferredItem<ItemWandCap> WAND_CAP_SHADOWCLOTH = capItem("shadowcloth", CAP_SHADOWCLOTH, Rarity.UNCOMMON);
     public static final DeferredItem<ItemWandCap> WAND_CAP_CRIMSONCLOTH = capItem("crimsoncloth", CAP_CRIMSONCLOTH, Rarity.UNCOMMON);
     public static final DeferredItem<ItemWandCap> WAND_CAP_SHADOWMETAL = capItem("shadowmetal", CAP_SHADOWMETAL, Rarity.RARE);
-    public static final DeferredItem<ItemWandRod> WAND_ROD_WARPWOOD = tab(ITEMS.registerItem("wand_rod_warpwood",
-            p -> new ItemWandRod(p, ROD_WARPWOOD), p -> p.rarity(Rarity.RARE)));
-    public static final DeferredItem<ItemWandRod> STAFF_ROD_WARPWOOD = tab(ITEMS.registerItem("staff_rod_warpwood",
-            p -> new ItemWandRod(p, ROD_WARPWOOD_STAFF), p -> p.rarity(Rarity.EPIC)));
+    public static final DeferredItem<ItemWandRod> WAND_ROD_WARPWOOD = tab(lazyItem("wand_rod_warpwood",
+            p -> new ItemWandRod(p, ROD_WARPWOOD), () -> new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<ItemWandRod> STAFF_ROD_WARPWOOD = tab(lazyItem("staff_rod_warpwood",
+            p -> new ItemWandRod(p, ROD_WARPWOOD_STAFF), () -> new Item.Properties().rarity(Rarity.EPIC)));
 
     // ---- armour (phase 3) -----------------------------------------------------------------------------------
     // Warp, vis discount, self repair, damage wards, revealing and runic charge are all stack components, so each
     // piece is a plain GearItem and a datapack or recipe patch can retune it.
-    public static final DeferredItem<GearItem> SHADOW_FORTRESS_HELMET = shadowFortress("helmet", ArmorType.HELMET);
-    public static final DeferredItem<GearItem> SHADOW_FORTRESS_CHESTPLATE = shadowFortress("chestplate", ArmorType.CHESTPLATE);
-    public static final DeferredItem<GearItem> SHADOW_FORTRESS_LEGGINGS = shadowFortress("leggings", ArmorType.LEGGINGS);
-    public static final DeferredItem<GearItem> VOID_FORTRESS_HELMET = voidFortress("helmet", ArmorType.HELMET);
-    public static final DeferredItem<GearItem> VOID_FORTRESS_CHESTPLATE = voidFortress("chestplate", ArmorType.CHESTPLATE);
-    public static final DeferredItem<GearItem> VOID_FORTRESS_LEGGINGS = voidFortress("leggings", ArmorType.LEGGINGS);
-    public static final DeferredItem<GearItem> WARPED_GOGGLES = gear("warped_goggles", p -> GearWarp.with(p, 1)
-            .humanoidArmor(TMMaterials.WARPED_GOGGLES, ArmorType.HELMET).rarity(Rarity.UNCOMMON)
+    public static final DeferredItem<GearArmorItem> SHADOW_FORTRESS_HELMET = shadowFortress("helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<GearArmorItem> SHADOW_FORTRESS_CHESTPLATE = shadowFortress("chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<GearArmorItem> SHADOW_FORTRESS_LEGGINGS = shadowFortress("leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<GearArmorItem> VOID_FORTRESS_HELMET = voidFortress("helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<GearArmorItem> VOID_FORTRESS_CHESTPLATE = voidFortress("chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<GearArmorItem> VOID_FORTRESS_LEGGINGS = voidFortress("leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<GearArmorItem> WARPED_GOGGLES = armor("warped_goggles", TMMaterials.WARPED_GOGGLES,
+            TMMaterials.WARPED_GOGGLES_DURABILITY, ArmorItem.Type.HELMET, p -> GearWarp.with(p, 1).rarity(Rarity.UNCOMMON)
             .component(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE));
-    public static final DeferredItem<GearItem> VOID_GOGGLES = gear("void_goggles", p -> GearWarp.with(p, 5)
-            .humanoidArmor(TMMaterials.VOID_GOGGLES, ArmorType.HELMET).rarity(Rarity.RARE)
+    public static final DeferredItem<GearArmorItem> VOID_GOGGLES = armor("void_goggles", TMMaterials.VOID_GOGGLES,
+            TMMaterials.VOID_GOGGLES_DURABILITY, ArmorItem.Type.HELMET, p -> GearWarp.with(p, 5).rarity(Rarity.RARE)
             .component(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE)
             .component(TMDataComponents.VIS_DISCOUNT.get(), 10).component(TMDataComponents.SELF_REPAIR.get(), 20));
     // Voidwalker boots: step assist, speed, no fall damage. Plain attributes on top of the armour's own.
-    public static final DeferredItem<GearItem> VOIDWALKER_BOOTS = gear("voidwalker_boots", p -> GearWarp.with(p, 5)
-            .humanoidArmor(TMMaterials.VOIDWALKER, ArmorType.BOOTS).rarity(Rarity.EPIC)
-            .attributes(TMMaterials.VOIDWALKER.createAttributes(ArmorType.BOOTS)
+    public static final DeferredItem<GearArmorItem> VOIDWALKER_BOOTS = armor("voidwalker_boots", TMMaterials.VOIDWALKER,
+            TMMaterials.VOIDWALKER_DURABILITY, ArmorItem.Type.BOOTS, p -> GearWarp.with(p, 5).rarity(Rarity.EPIC)
+            .attributes(TMMaterials.armorAttributes(TMMaterials.VOIDWALKER, ArmorItem.Type.BOOTS)
                     .withModifierAdded(Attributes.STEP_HEIGHT, new AttributeModifier(TaintedMagic.id("voidwalker_step"), 0.4,
                             AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET)
                     .withModifierAdded(Attributes.MOVEMENT_SPEED, new AttributeModifier(TaintedMagic.id("voidwalker_speed"), 0.4,
@@ -167,58 +169,82 @@ public final class TMRegistry {
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.FEET))
             .component(TMDataComponents.VIS_DISCOUNT.get(), 5).component(TMDataComponents.SELF_REPAIR.get(), 20)
             .component(TMDataComponents.DAMAGE_WARD.get(), new TMDataComponents.DamageWard(0.02F, 0.02F, 0.02F)));
-    public static final DeferredItem<SashItem> VOIDWALKER_SASH = tab(ITEMS.registerItem("voidwalker_sash", SashItem::new,
-            p -> GearWarp.with(p, 2).stacksTo(1).rarity(Rarity.EPIC).component(TTDataComponents.RUNIC_CHARGE.get(), 20)
-                    .component(TMDataComponents.SASH_SPEED.get(), true)));
+    public static final DeferredItem<SashItem> VOIDWALKER_SASH = tab(lazyItem("voidwalker_sash", SashItem::new,
+            props(p -> GearWarp.with(p, 2).stacksTo(1).rarity(Rarity.EPIC).component(TTDataComponents.RUNIC_CHARGE.get(), 20)
+                    .component(TMDataComponents.SASH_SPEED.get(), true))));
     public static final DeferredItem<Item> CRIMSON_PLATING = item("crimson_plating", p -> p.rarity(Rarity.UNCOMMON));
 
     // ---- blades and tools (phase 5) -------------------------------------------------------------------------
     // Damage baselines are chosen so totals match the original (1.7.10 sword = 4 + material, pick 2 +, axe 3 +, shovel 1 +).
-    public static final DeferredItem<WeaponItem> SHADOWMETAL_SWORD = weapon("shadowmetal_sword",
-            p -> p.sword(TMMaterials.SHADOW_TOOL, 4.0F, -2.4F).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<WeaponItem> SHADOWMETAL_PICKAXE = weapon("shadowmetal_pickaxe",
-            p -> p.pickaxe(TMMaterials.SHADOW_TOOL, 2.0F, -2.8F).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<AxeItem> SHADOWMETAL_AXE = tab(ITEMS.registerItem("shadowmetal_axe",
-            p -> new AxeItem(TMMaterials.SHADOW_TOOL, 3.0F, -3.0F, p), p -> p.rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<ShovelItem> SHADOWMETAL_SHOVEL = tab(ITEMS.registerItem("shadowmetal_shovel",
-            p -> new ShovelItem(TMMaterials.SHADOW_TOOL, 1.0F, -3.0F, p), p -> p.rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<HoeItem> SHADOWMETAL_HOE = tab(ITEMS.registerItem("shadowmetal_hoe",
-            p -> new HoeItem(TMMaterials.SHADOW_TOOL, -TMMaterials.SHADOW_TOOL.attackDamageBonus(), 0.0F, p),
-            p -> p.rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<WeaponItem> SHADOWMETAL_SWORD = weapon("shadowmetal_sword", TMMaterials.SHADOW_TOOL, Kind.BLADE,
+            p -> sword(p, TMMaterials.SHADOW_TOOL, 4.0F, -2.4F).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<WeaponItem> SHADOWMETAL_PICKAXE = weapon("shadowmetal_pickaxe", TMMaterials.SHADOW_TOOL, Kind.PICKAXE,
+            p -> tool(p, TMMaterials.SHADOW_TOOL, BlockTags.MINEABLE_WITH_PICKAXE, 2.0F, -2.8F).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<AxeItem> SHADOWMETAL_AXE = tab(lazyItem("shadowmetal_axe",
+            p -> new AxeItem(TMMaterials.SHADOW_TOOL, p),
+            () -> new Item.Properties().attributes(AxeItem.createAttributes(TMMaterials.SHADOW_TOOL, 3.0F, -3.0F)).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<ShovelItem> SHADOWMETAL_SHOVEL = tab(lazyItem("shadowmetal_shovel",
+            p -> new ShovelItem(TMMaterials.SHADOW_TOOL, p),
+            () -> new Item.Properties().attributes(ShovelItem.createAttributes(TMMaterials.SHADOW_TOOL, 1.0F, -3.0F)).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<HoeItem> SHADOWMETAL_HOE = tab(lazyItem("shadowmetal_hoe",
+            p -> new HoeItem(TMMaterials.SHADOW_TOOL, p), () -> new Item.Properties()
+                    .attributes(HoeItem.createAttributes(TMMaterials.SHADOW_TOOL, -TMMaterials.SHADOW_TOOL.getAttackDamageBonus(), 0.0F))
+                    .rarity(Rarity.UNCOMMON)));
 
     // Katanas never wear out (no durability). Damage is the original's attack modifier; on-hit effects are a component.
     public static final DeferredItem<KatanaItem> THAUMIUM_KATANA = katana("thaumium_katana", 14.25, 0, Rarity.UNCOMMON, List::of);
     public static final DeferredItem<KatanaItem> VOIDMETAL_KATANA = katana("voidmetal_katana", 17.55, 3, Rarity.RARE, () -> List.of(
             new HitEffect(MobEffects.WEAKNESS, 60, 0), new HitEffect(MobEffects.HUNGER, 120, 0)));
     public static final DeferredItem<KatanaItem> SHADOWMETAL_KATANA = katana("shadowmetal_katana", 20.75, 7, Rarity.EPIC, () -> List.of(
-            new HitEffect(MobEffects.SLOWNESS, 120, 2), new HitEffect(TTMobEffects.BLURRED_VISION, 120, 0)));
+            new HitEffect(MobEffects.MOVEMENT_SLOWDOWN, 120, 2), new HitEffect(TTMobEffects.BLURRED_VISION, 120, 0)));
 
-    public static final DeferredItem<PrimordialEdgeItem> PRIMORDIAL_EDGE = tab(ITEMS.registerItem("primordial_edge", PrimordialEdgeItem::new,
-            p -> GearWarp.with(p, 5).sword(TMMaterials.PRIMAL, 4.0F, -2.4F).rarity(Rarity.EPIC)
+    public static final DeferredItem<PrimordialEdgeItem> PRIMORDIAL_EDGE = tab(lazyItem("primordial_edge", PrimordialEdgeItem::new,
+            props(p -> sword(GearWarp.with(p, 5), TMMaterials.PRIMAL, 4.0F, -2.4F).rarity(Rarity.EPIC)
                     .component(TMDataComponents.SELF_REPAIR.get(), 20)
                     .component(TMDataComponents.ON_HIT.get(), List.of(new HitEffect(MobEffects.WITHER, 5, 1),
-                            new HitEffect(MobEffects.WEAKNESS, 5, 1)))));
-    public static final DeferredItem<WeaponItem> CRYSTAL_DAGGER = weapon("crystal_dagger",
-            p -> p.sword(TMMaterials.CRYSTAL, 4.0F, -1.8F).rarity(Rarity.UNCOMMON));
+                            new HitEffect(MobEffects.WEAKNESS, 5, 1))))));
+    public static final DeferredItem<WeaponItem> CRYSTAL_DAGGER = weapon("crystal_dagger", TMMaterials.CRYSTAL, Kind.BLADE,
+            p -> sword(p, TMMaterials.CRYSTAL, 4.0F, -1.8F).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> THAUMIC_ALLOY = item("thaumic_alloy", p -> p.rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<DisassemblerItem> THAUMIC_DISASSEMBLER = tab(ITEMS.registerItem("thaumic_disassembler",
-            DisassemblerItem::new, p -> p.tool(TMMaterials.DISASSEMBLER, TMMaterials.MINEABLE_DISASSEMBLER, 19.0F, -2.8F, 0.0F)
-                    .rarity(Rarity.EPIC).component(TMDataComponents.MINING_MODES.get(), new MiningModes(List.of(20F, 8F, 128F, 0F), 0))));
+    public static final DeferredItem<DisassemblerItem> THAUMIC_DISASSEMBLER = tab(lazyItem("thaumic_disassembler",
+            DisassemblerItem::new, props(p -> tool(p, TMMaterials.DISASSEMBLER, TMMaterials.MINEABLE_DISASSEMBLER, 19.0F, -2.8F)
+                    .rarity(Rarity.EPIC).component(TMDataComponents.MINING_MODES.get(), new MiningModes(List.of(20F, 8F, 128F, 0F), 0)))));
 
-    private static DeferredItem<WeaponItem> weapon(String name, UnaryOperator<Item.Properties> props) {
-        return tab(ITEMS.registerItem(name, WeaponItem::new, props));
+    private static DeferredItem<WeaponItem> weapon(String name, Tier tier, Kind kind, UnaryOperator<Item.Properties> props) {
+        return tab(lazyItem(name, p -> new WeaponItem(tier, kind, p), props(props)));
+    }
+
+    /** A sword's durability, attack attributes and cobweb-cutting tool rules from a tier. */
+    private static Item.Properties sword(Item.Properties p, Tier tier, float damage, float speed) {
+        return p.durability(tier.getUses()).attributes(SwordItem.createAttributes(tier, damage, speed))
+                .component(DataComponents.TOOL, SwordItem.createToolProperties());
+    }
+
+    /** A digging tool's durability, attack attributes and mining rules from a tier and the blocks it mines. */
+    private static Item.Properties tool(Item.Properties p, Tier tier, TagKey<Block> mines, float damage, float speed) {
+        return p.durability(tier.getUses()).attributes(SwordItem.createAttributes(tier, damage, speed))
+                .component(DataComponents.TOOL, tier.createToolProperties(mines));
+    }
+
+    // Properties are built inside the registry supplier, after the data component types they use are bound.
+    private static Supplier<Item.Properties> props(UnaryOperator<Item.Properties> props) {
+        return () -> props.apply(new Item.Properties());
+    }
+
+    private static <T extends Item> DeferredItem<T> lazyItem(String name, Function<Item.Properties, T> factory,
+                                                             Supplier<Item.Properties> props) {
+        return ITEMS.register(name, () -> factory.apply(props.get()));
     }
 
     private static DeferredItem<KatanaItem> katana(String name, double damage, int warp, Rarity rarity, Supplier<List<HitEffect>> hits) {
-        return tab(ITEMS.registerItem(name, KatanaItem::new, p -> GearWarp.with(p, warp).stacksTo(1).rarity(rarity).enchantable(15)
+        return tab(lazyItem(name, KatanaItem::new, props(p -> GearWarp.with(p, warp).stacksTo(1).rarity(rarity)
                 .attributes(ItemAttributeModifiers.builder()
                         .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage, AttributeModifier.Operation.ADD_VALUE),
                                 EquipmentSlotGroup.MAINHAND)
                         .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.2, AttributeModifier.Operation.ADD_VALUE),
                                 EquipmentSlotGroup.MAINHAND)
                         .build())
-                .component(DataComponents.WEAPON, new Weapon(0))
-                .component(TMDataComponents.ON_HIT.get(), hits.get())));
+                .component(TMDataComponents.ON_HIT.get(), hits.get()))));
     }
 
     // ---- creation, voidsent blood, funguar (phase 6) ----------------------------------------------------------
@@ -227,9 +253,10 @@ public final class TMRegistry {
     public static final DeferredItem<Item> VOIDSENT_BLOOD = item("voidsent_blood", p -> p.rarity(Rarity.UNCOMMON));
     // Always edible; strong regeneration, haste and speed, and a pinch of one primal for the research pool.
     public static final DeferredItem<Item> MAGIC_FUNGUAR = item("magic_funguar", p -> p.rarity(Rarity.UNCOMMON)
-            .food(new FoodProperties(5, 10.0F, true), Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(List.of(
-                    new MobEffectInstance(MobEffects.REGENERATION, 200, 2), new MobEffectInstance(MobEffects.HASTE, 100, 2),
-                    new MobEffectInstance(MobEffects.SPEED, 100, 2)))).build())
+            .food(new FoodProperties.Builder().nutrition(5).saturationModifier(10.0F).alwaysEdible()
+                    .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 200, 2), 1.0F)
+                    .effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 100, 2), 1.0F)
+                    .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 2), 1.0F).build())
             .component(TMDataComponents.ASPECT_REWARD.get(), new TMDataComponents.AspectReward(TTAspects.PRIMALS, 1)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -246,23 +273,27 @@ public final class TMRegistry {
     }
 
     private static DeferredItem<ItemWandCap> capItem(String name, Supplier<WandCap> cap, Rarity rarity) {
-        return tab(ITEMS.registerItem("wand_cap_" + name, p -> new ItemWandCap(p, cap), p -> p.rarity(rarity)));
+        return tab(lazyItem("wand_cap_" + name, p -> new ItemWandCap(p, cap), () -> new Item.Properties().rarity(rarity)));
     }
 
-    private static DeferredItem<GearItem> gear(String name, UnaryOperator<Item.Properties> props) {
-        return tab(ITEMS.registerItem(name, GearItem::new, props));
+    private static DeferredItem<GearArmorItem> armor(String name, Holder<ArmorMaterial> material, int durability, ArmorItem.Type type,
+                                                     UnaryOperator<Item.Properties> props) {
+        return tab(lazyItem(name, p -> new GearArmorItem(material, type, p),
+                () -> props.apply(new Item.Properties().durability(type.getDurability(durability)))));
     }
 
     // Shadow Fortress: warp 5, 5% discount and a strong ward against magic, fire and blasts on every piece.
-    private static DeferredItem<GearItem> shadowFortress(String piece, ArmorType type) {
-        return gear("shadow_fortress_" + piece, p -> GearWarp.with(p, 5).humanoidArmor(TMMaterials.SHADOW_FORTRESS, type).rarity(Rarity.EPIC)
+    private static DeferredItem<GearArmorItem> shadowFortress(String piece, ArmorItem.Type type) {
+        return armor("shadow_fortress_" + piece, TMMaterials.SHADOW_FORTRESS, TMMaterials.SHADOW_FORTRESS_DURABILITY, type,
+                p -> GearWarp.with(p, 5).rarity(Rarity.EPIC)
                 .component(TMDataComponents.VIS_DISCOUNT.get(), 5)
                 .component(TMDataComponents.DAMAGE_WARD.get(), new TMDataComponents.DamageWard(0.04F, 0.06F, 0.06F)));
     }
 
     // Void Fortress: warp 3, 5% discount, mends itself like void metal, lighter ward.
-    private static DeferredItem<GearItem> voidFortress(String piece, ArmorType type) {
-        return gear("void_fortress_" + piece, p -> GearWarp.with(p, 3).humanoidArmor(TMMaterials.VOID_FORTRESS, type).rarity(Rarity.RARE)
+    private static DeferredItem<GearArmorItem> voidFortress(String piece, ArmorItem.Type type) {
+        return armor("void_fortress_" + piece, TMMaterials.VOID_FORTRESS, TMMaterials.VOID_FORTRESS_DURABILITY, type,
+                p -> GearWarp.with(p, 3).rarity(Rarity.RARE)
                 .component(TMDataComponents.VIS_DISCOUNT.get(), 5).component(TMDataComponents.SELF_REPAIR.get(), 20)
                 .component(TMDataComponents.DAMAGE_WARD.get(), new TMDataComponents.DamageWard(0.03F, 0.04F, 0.04F)));
     }
@@ -278,12 +309,12 @@ public final class TMRegistry {
     }
 
     private static DeferredItem<Item> item(String name, UnaryOperator<Item.Properties> props) {
-        return tab(ITEMS.registerItem(name, Item::new, props));
+        return tab(lazyItem(name, Item::new, props(props)));
     }
 
     private static <B extends Block> DeferredBlock<B> block(String name, Function<Block.Properties, B> factory,
                                                            UnaryOperator<Block.Properties> props) {
-        DeferredBlock<B> block = BLOCKS.registerBlock(name, factory, props);
+        DeferredBlock<B> block = BLOCKS.registerBlock(name, factory, props.apply(Block.Properties.of()));
         TAB_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
         return block;
     }
@@ -294,5 +325,7 @@ public final class TMRegistry {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);
+        TMMaterials.register(bus);
+        TransmuteRecipe.register(bus);
     }
 }

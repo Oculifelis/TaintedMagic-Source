@@ -1,15 +1,14 @@
 package com.taintedmagic.data;
 
 import com.taintedmagic.TaintedMagic;
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
@@ -77,13 +76,13 @@ public final class TMTuning {
         return v != null ? v : DEFAULTS.get(key).def();
     }
 
-    public static final class Listener extends SimpleJsonResourceReloadListener<JsonElement> {
+    public static final class Listener extends SimpleJsonResourceReloadListener {
         public Listener() {
-            super(ExtraCodecs.JSON, FileToIdConverter.json("tainted/tuning"));
+            super(new Gson(), "tainted/tuning");
         }
 
         @Override
-        protected void apply(Map<Identifier, JsonElement> files, ResourceManager rm, ProfilerFiller profiler) {
+        protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager rm, ProfilerFiller profiler) {
             Map<String, Double> next = new LinkedHashMap<>();
             new java.util.TreeMap<>(files).forEach((file, json) -> {
                 if (!json.isJsonObject()) {

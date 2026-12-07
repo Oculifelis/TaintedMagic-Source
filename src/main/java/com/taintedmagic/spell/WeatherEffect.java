@@ -37,9 +37,9 @@ public final class WeatherEffect extends AbstractEffectBehavior {
         }
         ServerLevel level = ctx.level();
         if (level.isRaining()) {
-            level.getServer().setWeatherParameters(durationTicks, 0, false, false);
+            level.getServer().overworld().setWeatherParameters(durationTicks, 0, false, false);
         } else {
-            level.getServer().setWeatherParameters(0, durationTicks, true, false);
+            level.getServer().overworld().setWeatherParameters(0, durationTicks, true, false);
         }
         ctx.fx().burst(ctx.part().fx(), target.position(), target.direction(), ctx.color());
     }
