@@ -1,0 +1,11 @@
+{
+  "components": {
+    "taintedmagic:on_hit": [
+      {
+        "effect": "minecraft:glowing",
+        "ticks": 37,
+        "amplifier": 1
+      }
+    ]
+  }
+}

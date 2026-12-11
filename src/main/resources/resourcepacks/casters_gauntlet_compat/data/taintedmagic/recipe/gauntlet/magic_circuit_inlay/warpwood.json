@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 6
+    }
+  ],
+  "catalyst": "taintedmagic:wand_rod_warpwood",
+  "components": [
+    "thaumaturge:salis_mundus",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:vitium"
+        }
+      },
+      "items": "thaumaturge:essentia_crystal"
+    },
+    "minecraft:string"
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "taintedmagic:inlay_warpwood"
+  },
+  "result": {
+    "id": "taintedmagic:magic_circuit_inlay_warpwood"
+  }
+}

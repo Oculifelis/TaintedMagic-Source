@@ -1,0 +1,39 @@
+{
+  "armor": {
+    "material": "taintedmagic:voidwalker",
+    "slot": "boots",
+    "extra_attributes": [
+      {
+        "type": "minecraft:step_height",
+        "id": "taintedmagic:voidwalker_step",
+        "amount": 0.4,
+        "operation": "add_value",
+        "slot": "feet"
+      },
+      {
+        "type": "minecraft:movement_speed",
+        "id": "taintedmagic:voidwalker_speed",
+        "amount": 0.4,
+        "operation": "add_multiplied_base",
+        "slot": "feet"
+      },
+      {
+        "type": "minecraft:fall_damage_multiplier",
+        "id": "taintedmagic:voidwalker_fall",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "feet"
+      }
+    ]
+  },
+  "components": {
+    "thaumaturge:warp": 5,
+    "taintedmagic:vis_discount": 5,
+    "taintedmagic:self_repair": 20,
+    "taintedmagic:damage_ward": {
+      "magic": 0.02,
+      "fire": 0.02,
+      "explosion": 0.02
+    }
+  }
+}

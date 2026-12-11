@@ -1,0 +1,7 @@
+{
+  "components": {
+    "thaumaturge:warp": 2,
+    "thaumaturge:runic_charge": 20,
+    "taintedmagic:sash_speed": true
+  }
+}

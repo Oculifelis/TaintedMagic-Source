@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "taintedmagic:item/seal_taint_breaker"
+  }
+}

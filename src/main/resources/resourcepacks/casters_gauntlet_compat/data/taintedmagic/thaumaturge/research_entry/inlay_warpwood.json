@@ -1,0 +1,46 @@
+{
+  "category": "casters_gauntlet:casters_gauntlet",
+  "name": "research.taintedmagic.inlay_warpwood.title",
+  "parents": [
+    "casters_gauntlet:inlay_greatwood",
+    "taintedmagic:rod_warpwood"
+  ],
+  "column": -3,
+  "row": -2,
+  "icons": [
+    "taintedmagic:magic_circuit_inlay_warpwood"
+  ],
+  "stages": [
+    {
+      "text": "research.taintedmagic.inlay_warpwood.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "casters_gauntlet:casters_gauntlet",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.taintedmagic.inlay_warpwood.stage_0",
+      "recipes": [
+        "taintedmagic:gauntlet/magic_circuit_inlay/warpwood"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

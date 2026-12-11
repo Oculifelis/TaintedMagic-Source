@@ -1,0 +1,7 @@
+{
+  "tool": {
+    "material": "taintedmagic:shadowmetal",
+    "attack": 4,
+    "attack_speed": -2.4
+  }
+}

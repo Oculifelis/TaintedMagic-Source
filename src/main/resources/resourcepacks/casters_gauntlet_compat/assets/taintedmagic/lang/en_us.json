@@ -1,0 +1,6 @@
+{
+  "gauntlet.casters_gauntlet.rod.gauntlet_warpwood": "Warpwood",
+  "item.taintedmagic.magic_circuit_inlay_warpwood": "Warpwood Magic Circuit Inlay",
+  "research.taintedmagic.inlay_warpwood.stage_0": "Warpwood worked into a circuit still feeds on the corruption of its bearer.<BR>The warpwood inlay refills every primal on a timer that runs faster the more permanent warp its bearer carries. A warp ward starves it, as it starves a warpwood wand.",
+  "research.taintedmagic.inlay_warpwood.title": "Warpwood Circuit Inlay"
+}

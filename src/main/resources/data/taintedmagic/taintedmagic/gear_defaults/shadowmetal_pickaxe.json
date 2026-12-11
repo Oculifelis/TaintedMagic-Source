@@ -1,0 +1,8 @@
+{
+  "tool": {
+    "material": "taintedmagic:shadowmetal",
+    "attack": 2,
+    "attack_speed": -2.8,
+    "mines": "#minecraft:mineable/pickaxe"
+  }
+}

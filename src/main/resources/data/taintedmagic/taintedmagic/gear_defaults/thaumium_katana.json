@@ -1,0 +1,22 @@
+{
+  "components": {
+    "thaumaturge:warp": 0,
+    "taintedmagic:on_hit": [],
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "minecraft:base_attack_damage",
+        "amount": 14.25,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "minecraft:base_attack_speed",
+        "amount": -2.2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

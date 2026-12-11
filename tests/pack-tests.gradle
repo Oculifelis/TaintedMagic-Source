@@ -1,0 +1,30 @@
+['defaults', 'override'].each { mode ->
+    def runName = 'gear' + mode.capitalize()
+    def testDir = layout.buildDirectory.dir('gear-rules/' + mode).get().asFile
+    neoForge.runs.create(runName) {
+        server()
+        loadedMods = [neoForge.mods.getByName(project.mod_id), neoForge.mods.getByName('taintedmagic_checks')]
+        gameDirectory = testDir
+        programArgument '--nogui'
+        jvmArgument '-Djava.awt.headless=true'
+        systemProperty 'taintedmagic.ruleTest', mode
+    }
+    tasks.named('run' + runName.capitalize()) {
+        doFirst {
+            testDir.mkdirs()
+            java.nio.file.Files.deleteIfExists(new File(testDir, 'gear-rules.passed').toPath())
+            new File(testDir, 'eula.txt').text = 'eula=true\n'
+            new File(testDir, 'server.properties').text = "server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-seed=0\ngenerate-structures=false\ninitial-enabled-packs=vanilla\n"
+            if (mode == 'override') {
+                project.copy {
+                    from project.file('tests/rule_override')
+                    into new File(testDir, 'world/datapacks/gear-rule-override')
+                }
+            }
+        }
+        doLast {
+            def marker = new File(testDir, 'gear-rules.passed')
+            if (!marker.isFile() || marker.text != mode) throw new GradleException('Gear rule checks failed in ' + mode)
+        }
+    }
+}

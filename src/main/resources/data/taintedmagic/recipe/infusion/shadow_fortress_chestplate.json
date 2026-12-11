@@ -24,10 +24,10 @@
   ],
   "catalyst": "thaumaturge:void_chest",
   "components": [
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
-    "taintedmagic:shadowmetal_block",
+    "#c:storage_blocks/shadowmetal",
+    "#c:storage_blocks/shadowmetal",
+    "#c:storage_blocks/shadowmetal",
+    "#c:storage_blocks/shadowmetal",
     "minecraft:gold_ingot",
     "minecraft:leather"
   ],

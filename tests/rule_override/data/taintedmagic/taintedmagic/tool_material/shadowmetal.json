@@ -1,0 +1,8 @@
+{
+  "durability": 909,
+  "speed": 7,
+  "attack_bonus": 8,
+  "enchantability": 30,
+  "incorrect_for_drops": "#minecraft:incorrect_for_netherite_tool",
+  "repair": "#taintedmagic:repairs_shadowmetal"
+}

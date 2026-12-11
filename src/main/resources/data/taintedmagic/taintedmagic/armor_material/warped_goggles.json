@@ -1,0 +1,16 @@
+{
+  "durability": 45,
+  "defense": {
+    "helmet": 2,
+    "chestplate": 0,
+    "leggings": 0,
+    "boots": 0,
+    "body": 0
+  },
+  "enchantability": 25,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "repair": "#taintedmagic:repairs_warped_goggles",
+  "asset": "taintedmagic:warped_goggles"
+}

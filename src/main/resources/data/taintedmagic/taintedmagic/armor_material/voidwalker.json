@@ -1,0 +1,16 @@
+{
+  "durability": 40,
+  "defense": {
+    "helmet": 0,
+    "chestplate": 0,
+    "leggings": 0,
+    "boots": 4,
+    "body": 0
+  },
+  "enchantability": 25,
+  "toughness": 2,
+  "knockback_resistance": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "repair": "#taintedmagic:repairs_void_fortress",
+  "asset": "taintedmagic:voidwalker"
+}

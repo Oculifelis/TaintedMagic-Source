@@ -1,0 +1,8 @@
+{
+  "durability": 3000,
+  "speed": 20,
+  "attack_bonus": 0,
+  "enchantability": 20,
+  "incorrect_for_drops": "#minecraft:incorrect_for_netherite_tool",
+  "repair": "#taintedmagic:repairs_disassembler"
+}

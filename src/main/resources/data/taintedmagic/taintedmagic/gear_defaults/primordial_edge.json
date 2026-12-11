@@ -1,0 +1,23 @@
+{
+  "tool": {
+    "material": "taintedmagic:primal",
+    "attack": 4,
+    "attack_speed": -2.4
+  },
+  "components": {
+    "thaumaturge:warp": 5,
+    "taintedmagic:self_repair": 20,
+    "taintedmagic:on_hit": [
+      {
+        "effect": "minecraft:wither",
+        "ticks": 5,
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:weakness",
+        "ticks": 5,
+        "amplifier": 1
+      }
+    ]
+  }
+}

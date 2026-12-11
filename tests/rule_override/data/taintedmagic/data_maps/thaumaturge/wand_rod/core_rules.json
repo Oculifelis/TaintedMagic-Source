@@ -1,0 +1,16 @@
+{
+  "values": {
+    "taintedmagic:warpwood": {
+      "capacity": 147,
+      "craft_cost": 8,
+      "aspects": [
+        "thaumaturge:ignis"
+      ]
+    },
+    "taintedmagic:warpwood_staff": {
+      "capacity": 621,
+      "craft_cost": 23,
+      "aspects": []
+    }
+  }
+}

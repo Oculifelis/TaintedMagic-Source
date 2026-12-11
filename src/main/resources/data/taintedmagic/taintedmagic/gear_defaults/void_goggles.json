@@ -1,0 +1,12 @@
+{
+  "armor": {
+    "material": "taintedmagic:void_goggles",
+    "slot": "helmet"
+  },
+  "components": {
+    "thaumaturge:warp": 5,
+    "thaumaturge:goggles_upgrade": {},
+    "taintedmagic:vis_discount": 10,
+    "taintedmagic:self_repair": 20
+  }
+}

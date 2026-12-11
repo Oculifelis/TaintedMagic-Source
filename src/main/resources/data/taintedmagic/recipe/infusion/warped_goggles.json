@@ -20,8 +20,8 @@
   ],
   "catalyst": "thaumaturge:goggles_revealing",
   "components": [
-    "taintedmagic:shadowmetal_ingot",
-    "taintedmagic:shadowmetal_ingot"
+    "#c:ingots/shadowmetal",
+    "#c:ingots/shadowmetal"
   ],
   "instability": 3,
   "research": {

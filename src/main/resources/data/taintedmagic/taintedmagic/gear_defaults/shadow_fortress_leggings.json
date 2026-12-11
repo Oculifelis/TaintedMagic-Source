@@ -1,0 +1,15 @@
+{
+  "armor": {
+    "material": "taintedmagic:shadow_fortress",
+    "slot": "leggings"
+  },
+  "components": {
+    "thaumaturge:warp": 5,
+    "taintedmagic:vis_discount": 5,
+    "taintedmagic:damage_ward": {
+      "magic": 0.04,
+      "fire": 0.06,
+      "explosion": 0.06
+    }
+  }
+}

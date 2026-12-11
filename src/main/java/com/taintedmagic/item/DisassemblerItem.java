@@ -1,6 +1,6 @@
 package com.taintedmagic.item;
 
-import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import com.taintedmagic.data.GearProfiles;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMDataComponents.MiningModes;
@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Thaumic Disassembler: one tool for every block. Sneak-use cycles its mining speed through the stack's
- * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself by drawing perditio vis
- * from a wand on the hotbar.
+ * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself when a wand on the hotbar
+ * holds the configured vis.
  */
 public class DisassemblerItem extends WeaponItem {
     public DisassemblerItem(Properties props) {
@@ -46,9 +46,7 @@ public class DisassemblerItem extends WeaponItem {
             stack.set(TMDataComponents.MINING_MODES.get(), next);
             Tool tool = stack.get(DataComponents.TOOL);
             if (tool != null) {
-                stack.set(DataComponents.TOOL, new Tool(tool.rules().stream()
-                        .map(r -> r.speed().isPresent() ? new Tool.Rule(r.blocks(), java.util.Optional.of(next.speed()), r.correctForDrops()) : r)
-                        .toList(), tool.defaultMiningSpeed(), tool.damagePerBlock(), tool.canDestroyBlocksInCreative()));
+                stack.set(DataComponents.TOOL, next.apply(tool));
             }
             player.sendOverlayMessage(Component.translatable("tooltip.taintedmagic.disassembler.mode", formatSpeed(next.speed())));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -60,7 +58,8 @@ public class DisassemblerItem extends WeaponItem {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         int every = (int) TMTuning.get("disassembler.repair_interval_ticks");
         if (owner instanceof Player player && stack.isDamaged() && owner.tickCount % every == 0
-                && WandVisHelper.consumeVisFromHotbar(player, (float) TMTuning.get("disassembler.repair_vis"), TTAspects.PERDITIO, false)) {
+                && GearProfiles.repairAspect(level.registryAccess(), stack).filter(aspect -> WandVisHelper.consumeVisFromHotbar(
+                        player, (float) TMTuning.get("disassembler.repair_vis"), aspect, false)).isPresent()) {
             stack.setDamageValue(stack.getDamageValue() - 1);
         }
     }

@@ -25,17 +25,17 @@
   "catalyst": "taintedmagic:shadowmetal_sword",
   "components": [
     "minecraft:obsidian",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "minecraft:iron_ingot",
     "minecraft:emerald",
     "minecraft:iron_ingot",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "minecraft:obsidian",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "minecraft:iron_ingot",
     "minecraft:emerald",
     "minecraft:iron_ingot",
-    "taintedmagic:shadowmetal_ingot"
+    "#c:ingots/shadowmetal"
   ],
   "instability": 7,
   "research": {

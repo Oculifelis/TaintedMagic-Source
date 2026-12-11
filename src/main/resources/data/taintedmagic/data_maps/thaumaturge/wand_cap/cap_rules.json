@@ -1,0 +1,28 @@
+{
+  "values": {
+    "taintedmagic:cloth": {
+      "base": 0.95,
+      "craft_cost": 3,
+      "special": 0,
+      "aspects": []
+    },
+    "taintedmagic:shadowcloth": {
+      "base": 0.9,
+      "craft_cost": 3,
+      "special": 0,
+      "aspects": []
+    },
+    "taintedmagic:crimsoncloth": {
+      "base": 0.85,
+      "craft_cost": 5,
+      "special": 0,
+      "aspects": []
+    },
+    "taintedmagic:shadowmetal": {
+      "base": 0.7,
+      "craft_cost": 12,
+      "special": 0,
+      "aspects": []
+    }
+  }
+}

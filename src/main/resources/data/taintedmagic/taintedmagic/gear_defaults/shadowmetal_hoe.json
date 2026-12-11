@@ -1,0 +1,9 @@
+{
+  "tool": {
+    "material": "taintedmagic:shadowmetal",
+    "attack": 0,
+    "attack_speed": 0,
+    "add_material_bonus": false,
+    "mines": "#minecraft:mineable/hoe"
+  }
+}

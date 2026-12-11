@@ -1,0 +1,16 @@
+{
+  "armor": {
+    "material": "taintedmagic:void_fortress",
+    "slot": "helmet"
+  },
+  "components": {
+    "thaumaturge:warp": 3,
+    "taintedmagic:vis_discount": 5,
+    "taintedmagic:damage_ward": {
+      "magic": 0.03,
+      "fire": 0.04,
+      "explosion": 0.04
+    },
+    "taintedmagic:self_repair": 20
+  }
+}

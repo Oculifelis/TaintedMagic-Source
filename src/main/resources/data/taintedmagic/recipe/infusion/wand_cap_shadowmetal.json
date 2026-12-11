@@ -33,13 +33,13 @@
         }
       }
     },
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "thaumaturge:primordial_pearl",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     "thaumaturge:ingot_void",
-    "taintedmagic:shadowmetal_ingot"
+    "#c:ingots/shadowmetal"
   ],
   "instability": 8,
   "research": {

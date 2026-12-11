@@ -1,0 +1,33 @@
+{
+  "components": {
+    "thaumaturge:warp": 3,
+    "taintedmagic:on_hit": [
+      {
+        "effect": "minecraft:weakness",
+        "ticks": 60,
+        "amplifier": 0
+      },
+      {
+        "effect": "minecraft:hunger",
+        "ticks": 120,
+        "amplifier": 0
+      }
+    ],
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "minecraft:base_attack_damage",
+        "amount": 17.55,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "minecraft:base_attack_speed",
+        "amount": -2.2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

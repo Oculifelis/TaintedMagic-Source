@@ -1,0 +1,10 @@
+{
+  "armor": {
+    "material": "taintedmagic:warped_goggles",
+    "slot": "helmet"
+  },
+  "components": {
+    "thaumaturge:warp": 1,
+    "thaumaturge:goggles_upgrade": {}
+  }
+}

@@ -14,6 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.component.Tool;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -98,6 +99,13 @@ public final class TMDataComponents {
 
         public float speed() {
             return speeds.get(Math.floorMod(index, speeds.size()));
+        }
+
+        public Tool apply(Tool tool) {
+            var active = java.util.Optional.of(speed());
+            return new Tool(tool.rules().stream().map(rule -> rule.speed().isPresent()
+                    ? new Tool.Rule(rule.blocks(), active, rule.correctForDrops()) : rule).toList(),
+                    tool.defaultMiningSpeed(), tool.damagePerBlock(), tool.canDestroyBlocksInCreative());
         }
 
         public MiningModes next() {

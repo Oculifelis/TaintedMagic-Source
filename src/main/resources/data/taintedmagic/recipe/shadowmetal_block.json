@@ -7,7 +7,7 @@
     "III"
   ],
   "key": {
-    "I": "taintedmagic:shadowmetal_ingot"
+    "I": "#c:ingots/shadowmetal"
   },
   "result": {
     "id": "taintedmagic:shadowmetal_block",

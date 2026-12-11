@@ -1,0 +1,8 @@
+{
+  "durability": 512,
+  "speed": 16,
+  "attack_bonus": 14.5,
+  "enchantability": 28,
+  "incorrect_for_drops": "#minecraft:incorrect_for_netherite_tool",
+  "repair": "#taintedmagic:repairs_void_fortress"
+}

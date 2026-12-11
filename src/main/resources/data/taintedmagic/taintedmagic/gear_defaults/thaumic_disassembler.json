@@ -1,0 +1,20 @@
+{
+  "tool": {
+    "material": "taintedmagic:disassembler",
+    "attack": 19,
+    "attack_speed": -2.8,
+    "mines": "#taintedmagic:mineable/disassembler"
+  },
+  "components": {
+    "taintedmagic:mining_modes": {
+      "speeds": [
+        20,
+        8,
+        128,
+        0
+      ],
+      "index": 0
+    }
+  },
+  "repair_aspect": "thaumaturge:perditio"
+}

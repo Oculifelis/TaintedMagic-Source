@@ -21,7 +21,7 @@
   "catalyst": "taintedmagic:warpwood_log",
   "components": [
     "thaumaturge:primordial_pearl",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     {
       "neoforge:ingredient_type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",
@@ -33,7 +33,7 @@
     },
     "thaumaturge:ingot_void",
     "thaumaturge:brain",
-    "taintedmagic:shadowmetal_ingot",
+    "#c:ingots/shadowmetal",
     {
       "neoforge:ingredient_type": "neoforge:components",
       "items": "thaumaturge:essentia_crystal",

@@ -1,0 +1,16 @@
+{
+  "durability": 60,
+  "defense": {
+    "helmet": 4,
+    "chestplate": 10,
+    "leggings": 6,
+    "boots": 0,
+    "body": 10
+  },
+  "enchantability": 30,
+  "toughness": 3,
+  "knockback_resistance": 0.1,
+  "equip_sound": "minecraft:item.armor.equip_netherite",
+  "repair": "#taintedmagic:repairs_shadow_fortress",
+  "asset": "taintedmagic:shadow_fortress"
+}

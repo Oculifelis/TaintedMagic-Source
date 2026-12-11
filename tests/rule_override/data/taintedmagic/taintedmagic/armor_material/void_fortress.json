@@ -1,0 +1,16 @@
+{
+  "durability": 51,
+  "defense": {
+    "helmet": 4,
+    "chestplate": 13,
+    "leggings": 6,
+    "boots": 0,
+    "body": 8
+  },
+  "enchantability": 20,
+  "toughness": 2.5,
+  "knockback_resistance": 0,
+  "equip_sound": "minecraft:item.armor.equip_netherite",
+  "repair": "#taintedmagic:repairs_void_fortress",
+  "asset": "taintedmagic:void_fortress"
+}

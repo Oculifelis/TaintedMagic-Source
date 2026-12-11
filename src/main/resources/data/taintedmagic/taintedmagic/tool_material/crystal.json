@@ -1,0 +1,8 @@
+{
+  "durability": 2000,
+  "speed": 16,
+  "attack_bonus": 2,
+  "enchantability": 30,
+  "incorrect_for_drops": "#minecraft:incorrect_for_diamond_tool",
+  "repair": "#taintedmagic:repairs_crystal_dagger"
+}
