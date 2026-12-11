@@ -9,6 +9,7 @@ import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.taintedmagic.TMDataComponents.HitEffect;
 import com.taintedmagic.TMDataComponents.MiningModes;
+import com.taintedmagic.data.WandProfiles;
 import com.taintedmagic.item.DisassemblerItem;
 import com.taintedmagic.item.KatanaItem;
 import com.taintedmagic.item.PrimordialEdgeItem;
@@ -83,18 +84,17 @@ public final class TMRegistry {
 
     // ---- wand parts -----------------------------------------------------------------------------------------
     // Cost multipliers and craft factors follow the original caps (iron 1.1, gold 1.0, thaumium 0.9, void 0.8 for scale).
-    public static final DeferredHolder<WandCap, WandCap> CAP_CLOTH = cap("cloth", 0.95F, 3);
-    public static final DeferredHolder<WandCap, WandCap> CAP_SHADOWCLOTH = cap("shadowcloth", 0.90F, 3);
-    public static final DeferredHolder<WandCap, WandCap> CAP_CRIMSONCLOTH = cap("crimsoncloth", 0.85F, 5);
-    public static final DeferredHolder<WandCap, WandCap> CAP_SHADOWMETAL = cap("shadowmetal", 0.70F, 12);
+    // The numbers live in data/taintedmagic/data_maps/thaumaturge/wand_cap/cap_rules.json and wand_rod/core_rules.json.
+    public static final DeferredHolder<WandCap, WandCap> CAP_CLOTH = cap("cloth");
+    public static final DeferredHolder<WandCap, WandCap> CAP_SHADOWCLOTH = cap("shadowcloth");
+    public static final DeferredHolder<WandCap, WandCap> CAP_CRIMSONCLOTH = cap("crimsoncloth");
+    public static final DeferredHolder<WandCap, WandCap> CAP_SHADOWMETAL = cap("shadowmetal");
 
     // Warpwood: 250 vis as a wand rod and 500 as a staff core (staves hold twice their rod), glowing, warp-fed.
-    public static final DeferredHolder<WandRod, WandRod> ROD_WARPWOOD = RODS.register("warpwood", () -> new WandRod(250, 16,
-            TaintedMagic.id("textures/models/wand_rod_warpwood.png"), new WarpwoodCore(), true, false, false,
-            TaintedMagic.id("rod_warpwood")));
-    public static final DeferredHolder<WandRod, WandRod> ROD_WARPWOOD_STAFF = RODS.register("warpwood_staff", () -> new WandRod(500, 20,
-            TaintedMagic.id("textures/models/wand_rod_warpwood.png"), new WarpwoodCore(), true, true, true,
-            TaintedMagic.id("rod_warpwood_staff")));
+    public static final DeferredHolder<WandRod, WandRod> ROD_WARPWOOD = RODS.register("warpwood",
+            () -> WandProfiles.newRod("warpwood", false));
+    public static final DeferredHolder<WandRod, WandRod> ROD_WARPWOOD_STAFF = RODS.register("warpwood_staff",
+            () -> WandProfiles.newRod("warpwood_staff", true));
 
     // ---- blocks ---------------------------------------------------------------------------------------------
     public static final ResourceKey<ConfiguredFeature<?, ?>> WARPWOOD_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE,
@@ -268,8 +268,8 @@ public final class TMRegistry {
     private TMRegistry() {
     }
 
-    private static DeferredHolder<WandCap, WandCap> cap(String name, float cost, int craftCost) {
-        return CAPS.register(name, () -> new WandCap(cost, List.of(), 0.0F, craftCost, TaintedMagic.id("textures/models/wand_cap_" + name + ".png")));
+    private static DeferredHolder<WandCap, WandCap> cap(String name) {
+        return CAPS.register(name, () -> WandProfiles.newCap(name));
     }
 
     private static DeferredItem<ItemWandCap> capItem(String name, Supplier<WandCap> cap, Rarity rarity) {

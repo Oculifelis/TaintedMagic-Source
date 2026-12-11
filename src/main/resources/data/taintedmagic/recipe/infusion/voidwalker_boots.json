@@ -36,7 +36,7 @@
       "item": "taintedmagic:shadow_cloth"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "taintedmagic:shadow_cloth"
@@ -54,7 +54,7 @@
       "item": "taintedmagic:shadow_cloth"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "taintedmagic:shadow_cloth"

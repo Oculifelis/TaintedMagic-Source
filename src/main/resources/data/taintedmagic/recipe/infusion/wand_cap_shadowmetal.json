@@ -36,25 +36,25 @@
       }
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "thaumaturge:ingot_void"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "thaumaturge:primordial_pearl"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "thaumaturge:ingot_void"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     }
   ],
   "instability": 8,

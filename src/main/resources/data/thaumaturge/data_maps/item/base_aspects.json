@@ -72,6 +72,870 @@
         "aspect": "thaumaturge:vitreus",
         "amount": 1
       }
+    ],
+    "taintedmagic:seal_taint_breaker": [
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitium",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 2
+      }
+    ],
+    "taintedmagic:creation_shard": [
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:crimson_cloth": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:crimson_plating": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:crystal_dagger": [
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:magic_funguar": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:primordial_edge": [
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 60
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:shadow_cloth": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:shadow_fortress_helmet": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:shadow_fortress_chestplate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 60
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      }
+    ],
+    "taintedmagic:shadow_fortress_leggings": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 50
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 12
+      }
+    ],
+    "taintedmagic:shadow_ore": [
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:shadowmetal_ingot": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:shadowmetal_block": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 90
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 72
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 45
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 27
+      }
+    ],
+    "taintedmagic:shadowmetal_sword": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:shadowmetal_pickaxe": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 6
+      }
+    ],
+    "taintedmagic:shadowmetal_axe": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 6
+      }
+    ],
+    "taintedmagic:shadowmetal_shovel": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:shadowmetal_hoe": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:shadowmetal_katana": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:thaumium_katana": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      }
+    ],
+    "taintedmagic:voidmetal_katana": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vitium",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:staff_rod_warpwood": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:wand_rod_warpwood": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:warpwood_wood": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 1
+      }
+    ],
+    "taintedmagic:stripped_warpwood_wood": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 1
+      }
+    ],
+    "taintedmagic:warpwood_planks": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      }
+    ],
+    "taintedmagic:warpwood_sapling": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 1
+      }
+    ],
+    "taintedmagic:thaumic_alloy": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:thaumic_disassembler": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:void_fortress_helmet": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:void_fortress_chestplate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 60
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      }
+    ],
+    "taintedmagic:void_fortress_leggings": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 50
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 12
+      }
+    ],
+    "taintedmagic:void_goggles": [
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:warped_goggles": [
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:voidsent_blood": [
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:voidwalker_boots": [
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      }
+    ],
+    "taintedmagic:voidwalker_sash": [
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:wand_cap_cloth": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:wand_cap_crimsoncloth": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "taintedmagic:wand_cap_shadowcloth": [
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      }
+    ],
+    "taintedmagic:wand_cap_shadowmetal": [
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 8
+      }
     ]
   }
 }

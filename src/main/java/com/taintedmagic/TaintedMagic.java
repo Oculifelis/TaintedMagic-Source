@@ -2,6 +2,7 @@ package com.taintedmagic;
 
 import com.mojang.logging.LogUtils;
 import com.taintedmagic.data.TMTuning;
+import com.taintedmagic.data.WandProfiles;
 import com.taintedmagic.event.ConsumeEvents;
 import com.taintedmagic.event.GearEvents;
 import com.taintedmagic.event.ToolEvents;
@@ -21,7 +22,9 @@ public final class TaintedMagic {
 
     public TaintedMagic(IEventBus modBus) {
         TMDataComponents.register(modBus);
+        TMGolems.register(modBus);
         TMRegistry.register(modBus);
+        WandProfiles.register(modBus);
         TMSounds.register(modBus);
         TMSpellBehaviors.register(modBus);
         GearEvents.register();

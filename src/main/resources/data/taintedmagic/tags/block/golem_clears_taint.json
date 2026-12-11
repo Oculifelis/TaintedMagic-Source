@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "thaumaturge:taint_fibre",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_crust",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_soil",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_rock",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_log",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_feature",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_spore_stalk",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taint_geyser",
+      "required": false
+    }
+  ]
+}

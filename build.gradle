@@ -165,3 +165,5 @@ afterEvaluate {
     def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
     if (releaseJar != null) releaseJar.archiveFileName.set("${project.mod_id}-${project.minecraft_version}-${releaseVersion}.jar")
 }
+
+if (project.hasProperty('gearTests')) apply from: file('tests/pack-tests.gradle')

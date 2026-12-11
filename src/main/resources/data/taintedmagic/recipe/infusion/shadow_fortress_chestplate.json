@@ -27,16 +27,16 @@
   },
   "components": [
     {
-      "item": "taintedmagic:shadowmetal_block"
+      "tag": "c:storage_blocks/shadowmetal"
     },
     {
-      "item": "taintedmagic:shadowmetal_block"
+      "tag": "c:storage_blocks/shadowmetal"
     },
     {
-      "item": "taintedmagic:shadowmetal_block"
+      "tag": "c:storage_blocks/shadowmetal"
     },
     {
-      "item": "taintedmagic:shadowmetal_block"
+      "tag": "c:storage_blocks/shadowmetal"
     },
     {
       "item": "minecraft:gold_ingot"

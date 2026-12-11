@@ -19,7 +19,7 @@
     }
   ],
   "catalyst": {
-    "item": "taintedmagic:thaumic_alloy"
+    "tag": "c:ingots/thaumic_alloy"
   },
   "components": [
     {

@@ -8,7 +8,7 @@
   ],
   "key": {
     "A": {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     "B": {
       "item": "minecraft:stick"

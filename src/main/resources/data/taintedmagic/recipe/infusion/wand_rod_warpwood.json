@@ -26,7 +26,7 @@
       "item": "thaumaturge:primordial_pearl"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "type": "neoforge:components",
@@ -44,7 +44,7 @@
       "item": "thaumaturge:brain"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "type": "neoforge:components",

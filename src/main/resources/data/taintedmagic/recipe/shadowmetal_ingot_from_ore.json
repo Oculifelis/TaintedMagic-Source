@@ -2,7 +2,7 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "ingredient": {
-    "item": "taintedmagic:shadow_ore"
+    "tag": "c:ores/shadowmetal"
   },
   "result": {
     "id": "taintedmagic:shadowmetal_ingot"

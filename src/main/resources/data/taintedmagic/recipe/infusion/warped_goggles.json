@@ -23,10 +23,10 @@
   },
   "components": [
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     }
   ],
   "instability": 3,

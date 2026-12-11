@@ -30,7 +30,7 @@
       "item": "minecraft:obsidian"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "minecraft:iron_ingot"
@@ -42,13 +42,13 @@
       "item": "minecraft:iron_ingot"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "minecraft:obsidian"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "minecraft:iron_ingot"
@@ -60,7 +60,7 @@
       "item": "minecraft:iron_ingot"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     }
   ],
   "instability": 7,

@@ -1,0 +1,12 @@
+{
+  "values": {
+    "taintedmagic:cloth": {
+      "base": 0.45,
+      "special": 0.3,
+      "aspects": [
+        "thaumaturge:ignis"
+      ],
+      "craft_cost": 7
+    }
+  }
+}

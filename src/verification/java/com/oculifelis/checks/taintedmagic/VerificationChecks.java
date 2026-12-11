@@ -389,6 +389,76 @@ public final class VerificationChecks {
         h.succeed();
     }
 
+    // ---- golems ----
+
+    /** Places taint blocks, the Taint Breaker seal over them and a golem; returns the cells the seal covers. */
+    private static List<net.minecraft.core.BlockPos> taintBreakerSetup(GameTestHelper h, com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial material,
+                                                                       com.leclowndu93150.thaumaturge.api.golems.parts.GolemArm arms) {
+        ServerLevel level = h.getLevel();
+        String[] kinds = {"taint_rock", "taint_crust", "taint_log"};
+        List<net.minecraft.core.BlockPos> cells = new java.util.ArrayList<>();
+        ServerPlayer player = caster(h);
+        ItemStack seal = new ItemStack(com.taintedmagic.TMGolems.SEAL_TAINT_BREAKER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, seal);
+        net.minecraft.core.BlockPos floor = h.absolutePos(new net.minecraft.core.BlockPos(1, -1, 0));
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor), net.minecraft.core.Direction.UP, floor, false);
+        var result = seal.getItem().onItemUseFirst(seal, new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        h.assertTrue(result.consumesAction(), "The Taint Breaker seal was placed (" + result + ")");
+        var sealEntity = com.leclowndu93150.thaumaturge.content.golem.seals.SealHandler.getSealEntity(level,
+                new com.leclowndu93150.thaumaturge.api.golems.seals.SealPos(floor, net.minecraft.core.Direction.UP));
+        h.assertTrue(sealEntity != null, "A seal entity exists at the placed spot");
+        sealEntity.setArea(new net.minecraft.core.BlockPos(2, 1, 1));
+        for (int x = 0; x < 3; x++) {
+            net.minecraft.world.level.block.Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("thaumaturge", kinds[x]));
+            h.assertTrue(block.defaultBlockState().is(com.taintedmagic.TMGolems.CLEARS_TAINT), kinds[x] + " is in golem_clears_taint");
+            h.setBlock(x, 0, 0, block);
+            cells.add(h.absolutePos(new net.minecraft.core.BlockPos(x, 0, 0)));
+        }
+
+        var golem = com.leclowndu93150.thaumaturge.registry.TTEntities.THAUMATURGE_GOLEM.get().create(level);
+        Vec3 spawn = h.absoluteVec(new Vec3(1.5, 0, 1.5));
+        golem.moveTo(spawn.x, spawn.y, spawn.z, 0.0F, 0.0F);
+        golem.setValidSpawn();
+        golem.setOwner(player);
+        golem.applyBuild(new com.leclowndu93150.thaumaturge.content.golem.GolemProperties(material,
+                com.leclowndu93150.thaumaturge.registry.TTGolemParts.HEAD_BASIC.get(), arms,
+                com.leclowndu93150.thaumaturge.registry.TTGolemParts.LEGS_WALKER.get(),
+                com.leclowndu93150.thaumaturge.registry.TTGolemParts.ADDON_NONE.get(), 0));
+        golem.restrictTo(h.absolutePos(new net.minecraft.core.BlockPos(1, 0, 1)), 8);
+        level.addFreshEntity(golem);
+        h.assertTrue(golem.properties().traits().contains(com.leclowndu93150.thaumaturge.registry.TTGolemTraits.BREAKER.get()), "The golem has the Breaker trait");
+        return cells;
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 2400)
+    public static void taint_breaker_shadowmetal_clears_taint(GameTestHelper h) {
+        List<net.minecraft.core.BlockPos> cells = taintBreakerSetup(h, com.taintedmagic.TMGolems.SHADOWMETAL.get(),
+                com.leclowndu93150.thaumaturge.registry.TTGolemParts.ARMS_BASIC.get());
+        h.succeedWhen(() -> {
+            for (net.minecraft.core.BlockPos pos : cells) {
+                h.assertTrue(h.getLevel().getBlockState(pos).isAir(), "Taint at " + pos + " cleared");
+            }
+            var area = new net.minecraft.world.phys.AABB(cells.get(0)).inflate(4);
+            List<ItemEntity> drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, area);
+            long taintDrops = drops.stream().filter(e -> BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath().startsWith("taint_")).count();
+            h.assertTrue(taintDrops >= 3, "Cleared taint dropped its items (" + taintDrops + ")");
+            LOG.info("CHECKS {} taint breaker: shadowmetal golem cleared {} taint blocks, {} drops at tick {}", TARGET, cells.size(), taintDrops, h.getTick());
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 400)
+    public static void taint_breaker_ignores_other_golems(GameTestHelper h) {
+        List<net.minecraft.core.BlockPos> cells = taintBreakerSetup(h, com.leclowndu93150.thaumaturge.registry.TTGolemParts.IRON.get(),
+                com.leclowndu93150.thaumaturge.registry.TTGolemParts.ARMS_BREAKERS.get());
+        h.runAfterDelay(300, () -> {
+            for (net.minecraft.core.BlockPos pos : cells) {
+                h.assertTrue(h.getLevel().getBlockState(pos).is(com.taintedmagic.TMGolems.CLEARS_TAINT), "An iron breaker golem left the taint at " + pos);
+            }
+            LOG.info("CHECKS {} taint breaker: iron golem with breaker arms left all {} taint blocks after 300 ticks", TARGET, cells.size());
+            h.succeed();
+        });
+    }
+
     private static double damage(ItemStack stack) {
         double[] out = {0};
         stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).forEach(EquipmentSlot.MAINHAND, (attr, mod) -> {

@@ -33,7 +33,7 @@
       "item": "thaumaturge:ingot_void"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "thaumaturge:ingot_void"
@@ -45,7 +45,7 @@
       "item": "thaumaturge:ingot_void"
     },
     {
-      "item": "taintedmagic:shadowmetal_ingot"
+      "tag": "c:ingots/shadowmetal"
     },
     {
       "item": "thaumaturge:ingot_void"

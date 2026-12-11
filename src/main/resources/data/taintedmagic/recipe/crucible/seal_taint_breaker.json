@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 10
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:seal_breaker"
+  },
+  "research": {
+    "entry": "taintedmagic:golem_shadowmetal"
+  },
+  "result": {
+    "id": "taintedmagic:seal_taint_breaker"
+  }
+}
