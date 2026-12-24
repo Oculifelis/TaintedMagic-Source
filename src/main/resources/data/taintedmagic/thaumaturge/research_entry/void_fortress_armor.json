@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "taintedmagic:feature",
+      "feature": "armor"
+    }
+  ],
   "category": "taintedmagic:taintedmagic",
   "name": "research.taintedmagic.void_fortress_armor.title",
   "parents": [

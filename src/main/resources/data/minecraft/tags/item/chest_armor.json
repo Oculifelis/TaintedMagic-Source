@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:shadow_fortress_chestplate",
-    "taintedmagic:void_fortress_chestplate"
+    {
+      "id": "taintedmagic:shadow_fortress_chestplate",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:void_fortress_chestplate",
+      "required": false
+    }
   ]
 }

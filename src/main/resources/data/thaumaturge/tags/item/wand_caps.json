@@ -1,8 +1,20 @@
 {
   "values": [
-    "taintedmagic:wand_cap_cloth",
-    "taintedmagic:wand_cap_crimsoncloth",
-    "taintedmagic:wand_cap_shadowcloth",
-    "taintedmagic:wand_cap_shadowmetal"
+    {
+      "id": "taintedmagic:wand_cap_cloth",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:wand_cap_crimsoncloth",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:wand_cap_shadowcloth",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:wand_cap_shadowmetal",
+      "required": false
+    }
   ]
 }

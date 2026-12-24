@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:staff_rod_warpwood",
-    "taintedmagic:wand_rod_warpwood"
+    {
+      "id": "taintedmagic:staff_rod_warpwood",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:wand_rod_warpwood",
+      "required": false
+    }
   ]
 }

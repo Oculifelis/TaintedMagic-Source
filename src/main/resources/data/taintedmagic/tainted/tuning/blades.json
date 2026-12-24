@@ -22,7 +22,7 @@
   },
   "disassembler": {
     "repair_interval_ticks": 20,
-    "repair_vis": 5.0
+    "repair_vis": 0.05
   },
   "bloodlust": {
     "max_drops": 4

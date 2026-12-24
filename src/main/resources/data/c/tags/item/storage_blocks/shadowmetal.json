@@ -1,5 +1,8 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_block"
+    {
+      "id": "taintedmagic:shadowmetal_block",
+      "required": false
+    }
   ]
 }

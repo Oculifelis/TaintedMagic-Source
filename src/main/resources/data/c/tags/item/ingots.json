@@ -1,6 +1,9 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_ingot",
+    {
+      "id": "taintedmagic:shadowmetal_ingot",
+      "required": false
+    },
     "#c:ingots/thaumic_alloy"
   ]
 }

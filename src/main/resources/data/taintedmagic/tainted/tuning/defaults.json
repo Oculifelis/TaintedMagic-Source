@@ -17,6 +17,11 @@
     "devil_ward_chance": 0.5
   },
   "voidwalker": {
-    "sash_speed_bonus": 0.8
+    "sash_speed_bonus": 0.8,
+    "sash_jump_bonus": 0.15
+  },
+  "golem": {
+    "work_per_hardness": 30,
+    "xp": 1
   }
 }

@@ -18,6 +18,13 @@
         "slot": "feet"
       },
       {
+        "type": "minecraft:jump_strength",
+        "id": "taintedmagic:voidwalker_jump",
+        "amount": 0.35,
+        "operation": "add_value",
+        "slot": "feet"
+      },
+      {
         "type": "minecraft:fall_damage_multiplier",
         "id": "taintedmagic:voidwalker_fall",
         "amount": -1,

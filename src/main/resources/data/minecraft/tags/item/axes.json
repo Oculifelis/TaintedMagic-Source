@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_axe",
-    "taintedmagic:thaumic_disassembler"
+    {
+      "id": "taintedmagic:shadowmetal_axe",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumic_disassembler",
+      "required": false
+    }
   ]
 }

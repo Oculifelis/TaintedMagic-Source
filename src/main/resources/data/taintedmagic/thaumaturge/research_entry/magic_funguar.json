@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "taintedmagic:feature",
+      "feature": "consumables"
+    }
+  ],
   "category": "taintedmagic:taintedmagic",
   "name": "research.taintedmagic.magic_funguar.title",
   "parents": [

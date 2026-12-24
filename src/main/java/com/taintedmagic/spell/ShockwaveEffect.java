@@ -59,7 +59,10 @@ public final class ShockwaveEffect extends AbstractEffectBehavior {
             if (living == ctx.caster() || ctx.isAlly(living) || living.distanceToSqr(centre) > radius * radius) {
                 continue;
             }
-            living.hurtServer(ctx.level(), SpellUtil.magic(ctx), damagePerPower * power);
+            // Only what the blast actually hurt is thrown (a player protected by the PvP setting stays put).
+            if (!living.hurtServer(ctx.level(), SpellUtil.magic(ctx), damagePerPower * power)) {
+                continue;
+            }
             Vec3 away = living.position().subtract(centre);
             if (away.lengthSqr() > 1.0E-4) {
                 living.knockback(knockback, -away.x, -away.z);

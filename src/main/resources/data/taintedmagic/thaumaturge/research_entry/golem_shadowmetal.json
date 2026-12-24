@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "taintedmagic:feature",
+      "feature": "golem"
+    }
+  ],
   "category": "taintedmagic:taintedmagic",
   "name": "research.taintedmagic.golem_shadowmetal.title",
   "parents": [

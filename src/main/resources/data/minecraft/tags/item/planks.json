@@ -1,5 +1,8 @@
 {
   "values": [
-    "taintedmagic:warpwood_planks"
+    {
+      "id": "taintedmagic:warpwood_planks",
+      "required": false
+    }
   ]
 }

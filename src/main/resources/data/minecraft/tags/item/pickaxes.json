@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_pickaxe",
-    "taintedmagic:thaumic_disassembler"
+    {
+      "id": "taintedmagic:shadowmetal_pickaxe",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumic_disassembler",
+      "required": false
+    }
   ]
 }

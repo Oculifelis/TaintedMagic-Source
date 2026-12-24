@@ -1,5 +1,8 @@
 {
   "values": [
-    "taintedmagic:thaumic_alloy"
+    {
+      "id": "taintedmagic:thaumic_alloy",
+      "required": false
+    }
   ]
 }

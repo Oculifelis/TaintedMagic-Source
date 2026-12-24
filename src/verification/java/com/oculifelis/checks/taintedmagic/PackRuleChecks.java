@@ -11,6 +11,9 @@ import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.mojang.authlib.GameProfile;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMRegistry;
+import com.taintedmagic.TMConsumables;
+import com.taintedmagic.TMBlades;
+import com.taintedmagic.TMArmor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -81,22 +84,22 @@ public final class PackRuleChecks {
     }
 
     private static void gear(ServerLevel level, FakePlayer player, boolean override) {
-        ItemStack chest = new ItemStack(TMRegistry.VOID_FORTRESS_CHESTPLATE.get());
+        ItemStack chest = new ItemStack(TMArmor.VOID_FORTRESS_CHESTPLATE.get());
         require(chest.getMaxDamage() == (override ? 51 : 40) * 16, "Armor durability");
         require(attribute(chest, "armor.chestplate", "armor") == (override ? 13 : 8), "Armor protection");
-        var pick = new ItemStack(TMRegistry.SHADOWMETAL_PICKAXE.get());
+        var pick = new ItemStack(TMBlades.SHADOWMETAL_PICKAXE.get());
         require(pick.getMaxDamage() == (override ? 909 : 2200), "Pickaxe durability");
         require(pick.getDestroySpeed(Blocks.STONE.defaultBlockState()) == (override ? 7F : 17F), "Pickaxe mining speed");
         require(attribute(pick, "base_attack_damage", "attack_damage") == (override ? 10 : 8), "Pickaxe attack");
-        var katana = new ItemStack(TMRegistry.VOIDMETAL_KATANA.get());
+        var katana = new ItemStack(TMBlades.VOIDMETAL_KATANA.get());
         var target = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
-        TMRegistry.VOIDMETAL_KATANA.get().hurtEnemy(katana, target, player);
+        TMBlades.VOIDMETAL_KATANA.get().hurtEnemy(katana, target, player);
         require(target.hasEffect(MobEffects.GLOWING) == override && target.hasEffect(MobEffects.WEAKNESS) == !override, "Katana hit");
         target.removeAllEffects();
         katana.set(TMDataComponents.ON_HIT.get(), List.of(new TMDataComponents.HitEffect(MobEffects.LUCK, 43, 0)));
-        TMRegistry.VOIDMETAL_KATANA.get().hurtEnemy(katana.copy(), target, player);
+        TMBlades.VOIDMETAL_KATANA.get().hurtEnemy(katana.copy(), target, player);
         require(target.hasEffect(MobEffects.LUCK) && !target.hasEffect(MobEffects.GLOWING) && !target.hasEffect(MobEffects.WEAKNESS), "Explicit stack effects");
-        var disassembler = new ItemStack(TMRegistry.THAUMIC_DISASSEMBLER.get());
+        var disassembler = new ItemStack(TMBlades.THAUMIC_DISASSEMBLER.get());
         require(disassembler.getDestroySpeed(Blocks.STONE.defaultBlockState()) == (override ? 5F : 20F), "Initial mining mode");
         player.setItemInHand(InteractionHand.MAIN_HAND, disassembler);
         player.setShiftKeyDown(true);
@@ -111,12 +114,12 @@ public final class PackRuleChecks {
         var required = override ? TTAspects.AER : TTAspects.PERDITIO;
         var other = override ? TTAspects.PERDITIO : TTAspects.AER;
         WandVisHelper.setStored(wand, other, 1000);
-        TMRegistry.THAUMIC_DISASSEMBLER.get().inventoryTick(disassembler, level, player, null);
+        TMBlades.THAUMIC_DISASSEMBLER.get().inventoryTick(disassembler, level, player, null);
         require(disassembler.getDamageValue() == 2, "Repair requires the selected aspect");
         WandVisHelper.setStored(wand, required, 1000);
-        TMRegistry.THAUMIC_DISASSEMBLER.get().inventoryTick(disassembler, level, player, null);
-        require(disassembler.getDamageValue() == 1 && WandVisHelper.storedIn(wand, required) == 1000
-                && WandVisHelper.storedIn(wand, other) == 1000, "Repair checks the selected aspect and preserves the wand charge");
+        TMBlades.THAUMIC_DISASSEMBLER.get().inventoryTick(disassembler, level, player, null);
+        require(disassembler.getDamageValue() == 1 && WandVisHelper.storedIn(wand, required) < 1000
+                && WandVisHelper.storedIn(wand, other) == 1000, "Repair spends the selected aspect and no other");
     }
 
     private static double attribute(ItemStack item, String id, String name) {
@@ -127,7 +130,7 @@ public final class PackRuleChecks {
     }
 
     private static void food(ServerLevel level, FakePlayer player, boolean override) {
-        var item = new ItemStack(TMRegistry.MAGIC_FUNGUAR.get());
+        var item = new ItemStack(TMConsumables.MAGIC_FUNGUAR.get());
         require(item.get(DataComponents.FOOD).nutrition() == (override ? 2 : 5), "Food nutrition");
         player.removeAllEffects();
         item.get(DataComponents.CONSUMABLE).onConsume(level, player, item.copy());

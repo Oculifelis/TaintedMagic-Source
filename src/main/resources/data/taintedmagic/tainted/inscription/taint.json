@@ -1,0 +1,8 @@
+{
+  "effects": [
+    {
+      "effect": "thaumaturge:flux_taint",
+      "ticks": 100
+    }
+  ]
+}

@@ -44,9 +44,11 @@ public final class GearProfiles {
         void apply(DataComponentMap.Builder items, HolderLookup.Provider context) {
             var profile = context.lookupOrThrow(MaterialProfiles.ARMOR).getOrThrow(material).value();
             var armor = profile.material();
+            // Looked up before the first change, so a missing tag leaves the item as it was.
+            var repair = context.lookupOrThrow(Registries.ITEM).getOrThrow(profile.repair());
             items.set(DataComponents.MAX_DAMAGE, slot.getDurability(profile.durability()));
             items.set(DataComponents.ENCHANTABLE, new Enchantable(profile.enchantability()));
-            items.set(DataComponents.REPAIRABLE, new Repairable(context.lookupOrThrow(Registries.ITEM).getOrThrow(profile.repair())));
+            items.set(DataComponents.REPAIRABLE, new Repairable(repair));
             items.set(DataComponents.EQUIPPABLE, Equippable.builder(slot.getSlot()).setEquipSound(armor.equipSound()).setAsset(profile.asset()).build());
 
             var entries = new ArrayList<>(armor.createAttributes(slot).modifiers());
@@ -76,9 +78,13 @@ public final class GearProfiles {
 
         void apply(DataComponentMap.Builder items, HolderLookup.Provider context) {
             var profile = context.lookupOrThrow(MaterialProfiles.TOOLS).getOrThrow(material).value();
+            var repair = context.lookupOrThrow(Registries.ITEM).getOrThrow(profile.repair());
+            var blocks = context.lookupOrThrow(Registries.BLOCK);
+            var mining = mines.map(tag -> new Tool(List.of(Tool.Rule.deniesDrops(blocks.getOrThrow(profile.incorrect())),
+                    Tool.Rule.minesAndDrops(blocks.getOrThrow(tag), profile.speed())), 1.0F, 1, true));
             items.set(DataComponents.MAX_DAMAGE, profile.durability());
             items.set(DataComponents.ENCHANTABLE, new Enchantable(profile.enchantability()));
-            items.set(DataComponents.REPAIRABLE, new Repairable(context.lookupOrThrow(Registries.ITEM).getOrThrow(profile.repair())));
+            items.set(DataComponents.REPAIRABLE, new Repairable(repair));
             var modifiers = TMRegistry.toolAttributes(attack + (addMaterialBonus ? profile.bonus() : 0.0F), attackSpeed);
             var previous = items.get(DataComponents.ATTRIBUTE_MODIFIERS);
             if (previous != null) {
@@ -89,11 +95,7 @@ public final class GearProfiles {
             } else {
                 items.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
             }
-            mines.ifPresent(tag -> {
-                var blocks = context.lookupOrThrow(Registries.BLOCK);
-                items.set(DataComponents.TOOL, new Tool(List.of(Tool.Rule.deniesDrops(blocks.getOrThrow(profile.incorrect())),
-                        Tool.Rule.minesAndDrops(blocks.getOrThrow(tag), profile.speed())), 1.0F, 1, true));
-            });
+            mining.ifPresent(rules -> items.set(DataComponents.TOOL, rules));
         }
     }
 
@@ -133,7 +135,14 @@ public final class GearProfiles {
         });
         bus.addListener((ModifyDefaultComponentsEvent event) -> event.modifyMatching(
                 (item, components) -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(TaintedMagic.MODID),
-                (items, context, item) -> entry(context, item).ifPresent(profile -> profile.apply(items, context))));
+                (items, context, item) -> entry(context, item).ifPresent(profile -> {
+                    try {
+                        profile.apply(items, context);
+                    } catch (RuntimeException broken) {
+                        // A pack entry naming a material, sound or tag that does not exist: keep the built-in stats.
+                        TaintedMagic.LOG.error("Tainted gear defaults for {}: {} (skipped)", BuiltInRegistries.ITEM.getKey(item), broken.toString());
+                    }
+                })));
     }
 
     private GearProfiles() {}

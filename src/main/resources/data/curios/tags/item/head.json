@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:void_goggles",
-    "taintedmagic:warped_goggles"
+    {
+      "id": "taintedmagic:void_goggles",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:warped_goggles",
+      "required": false
+    }
   ]
 }

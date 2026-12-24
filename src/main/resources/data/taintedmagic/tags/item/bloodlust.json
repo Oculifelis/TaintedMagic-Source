@@ -1,6 +1,9 @@
 {
   "values": [
-    "taintedmagic:crystal_dagger",
+    {
+      "id": "taintedmagic:crystal_dagger",
+      "required": false
+    },
     "thaumaturge:crimson_blade"
   ]
 }

@@ -2,21 +2,36 @@ package com.oculifelis.checks.taintedmagic;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
 import com.leclowndu93150.thaumaturge.api.spell.Spell;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
 import com.leclowndu93150.thaumaturge.api.spell.Spells;
+import com.leclowndu93150.thaumaturge.api.spell.cast.SpellContinuation;
+import com.leclowndu93150.thaumaturge.api.spell.cast.SpellState;
 import com.leclowndu93150.thaumaturge.api.spell.cast.SpellTarget;
 import com.leclowndu93150.thaumaturge.api.spell.part.SpellPart;
+import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
+import com.leclowndu93150.thaumaturge.api.warp.WarpType;
+import com.leclowndu93150.thaumaturge.content.wands.WandParts;
+import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
+import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import com.taintedmagic.FeatureCondition;
+import com.taintedmagic.TMArmor;
+import com.taintedmagic.TMBlades;
+import com.taintedmagic.TMConsumables;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMRegistry;
 import com.taintedmagic.TaintedMagic;
+import com.taintedmagic.data.InscriptionHits;
 import com.taintedmagic.data.TMTuning;
 import com.taintedmagic.event.GearEvents;
 import com.taintedmagic.event.ToolEvents;
+import com.taintedmagic.golem.TaintBreakBehavior;
 import com.taintedmagic.item.SashItem;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -26,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +51,7 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -47,14 +65,17 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 
@@ -85,6 +106,14 @@ public final class VerificationChecks {
         TESTS.put("fortress_magic_ward", VerificationChecks::magicWard);
         TESTS.put("bloodlust_blood_drops", VerificationChecks::bloodlust);
         TESTS.put("tuning_defaults_and_balance", VerificationChecks::balance);
+        TESTS.put("disassembler_repair_spends_vis", VerificationChecks::disassemblerRepair);
+        TESTS.put("disassembler_saves_in_every_mode", VerificationChecks::disassemblerSaves);
+        TESTS.put("katana_inscriptions_on_plain_hits", VerificationChecks::inscriptionHits);
+        TESTS.put("pack_files_checked", VerificationChecks::packFiles);
+        TESTS.put("spell_backlash_and_its_upgrades", VerificationChecks::backlash);
+        TESTS.put("corrosive_swaps_the_effect", VerificationChecks::corrosive);
+        TESTS.put("mage_mace_without_its_caster", VerificationChecks::maceWithoutCaster);
+        TESTS.put("shadowmetal_hoe_untills", VerificationChecks::hoe);
         TESTS.forEach((name, test) -> FUNCTIONS.register(name, () -> test));
     }
 
@@ -149,6 +178,11 @@ public final class VerificationChecks {
             var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(TARGET, path));
             boolean loaded = manager.byKey(key).isPresent();
             if (json.has("neoforge:conditions")) {
+                // A recipe gated only by our config groups has to be there while those groups are on.
+                boolean expected = json.getAsJsonArray("neoforge:conditions").asList().stream().map(c -> c.getAsJsonObject())
+                        .allMatch(c -> c.get("type").getAsString().equals("taintedmagic:feature")
+                                && new FeatureCondition(c.get("feature").getAsString()).test(null));
+                h.assertTrue(loaded || !expected, "Recipe of a group that is on loaded: " + file);
                 if (loaded) conditionalLoaded++; else conditionalAbsent++;
             } else {
                 h.assertTrue(loaded, "Recipe decoded and loaded: " + file);
@@ -280,7 +314,7 @@ public final class VerificationChecks {
         Vec3 at = h.absoluteVec(new Vec3(1.5, 0, 0.5));
         player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
         var pig = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 0, 2);
-        ItemStack katana = new ItemStack(TMRegistry.SHADOWMETAL_KATANA.get());
+        ItemStack katana = new ItemStack(TMBlades.SHADOWMETAL_KATANA.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, katana);
         player.getAttributes().addTransientAttributeModifiers(attackModifiers(katana));
         float before = pig.getHealth();
@@ -305,7 +339,7 @@ public final class VerificationChecks {
     private static void disassembler(GameTestHelper h) {
         ServerPlayer player = caster(h);
         player.setShiftKeyDown(true);
-        ItemStack tool = new ItemStack(TMRegistry.THAUMIC_DISASSEMBLER.get());
+        ItemStack tool = new ItemStack(TMBlades.THAUMIC_DISASSEMBLER.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         var start = tool.get(TMDataComponents.MINING_MODES.get());
         h.assertTrue(start != null && start.speeds().size() >= 2, "The disassembler has mining modes");
@@ -322,7 +356,7 @@ public final class VerificationChecks {
     private static void sash(GameTestHelper h) {
         ServerPlayer player = caster(h);
         player.setShiftKeyDown(true);
-        ItemStack sash = new ItemStack(TMRegistry.VOIDWALKER_SASH.get());
+        ItemStack sash = new ItemStack(TMArmor.VOIDWALKER_SASH.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, sash);
         boolean before = SashItem.speedMode(sash);
         sash.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
@@ -333,9 +367,9 @@ public final class VerificationChecks {
 
     private static void fortressSet(GameTestHelper h) {
         ServerPlayer player = caster(h);
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMRegistry.SHADOW_FORTRESS_HELMET.get()));
-        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMRegistry.SHADOW_FORTRESS_CHESTPLATE.get()));
-        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMRegistry.SHADOW_FORTRESS_LEGGINGS.get()));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMArmor.SHADOW_FORTRESS_HELMET.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMArmor.SHADOW_FORTRESS_CHESTPLATE.get()));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMArmor.SHADOW_FORTRESS_LEGGINGS.get()));
         for (int i = 1; i <= 20; i++) {
             player.tickCount = i;
             NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
@@ -351,9 +385,9 @@ public final class VerificationChecks {
     private static void magicWard(GameTestHelper h) {
         var bare = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 2, 1);
         var armored = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 3, 2, 3);
-        armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMRegistry.SHADOW_FORTRESS_HELMET.get()));
-        armored.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMRegistry.SHADOW_FORTRESS_CHESTPLATE.get()));
-        armored.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMRegistry.SHADOW_FORTRESS_LEGGINGS.get()));
+        armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TMArmor.SHADOW_FORTRESS_HELMET.get()));
+        armored.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMArmor.SHADOW_FORTRESS_CHESTPLATE.get()));
+        armored.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMArmor.SHADOW_FORTRESS_LEGGINGS.get()));
         ServerLevel level = h.getLevel();
         bare.hurtServer(level, level.damageSources().magic(), 10.0F);
         armored.hurtServer(level, level.damageSources().magic(), 10.0F);
@@ -379,7 +413,7 @@ public final class VerificationChecks {
         int cap = (int) TMTuning.get("bloodlust.max_drops");
         h.assertTrue(max <= cap && max >= 1, "Blood drops stay within 1.." + cap + " (max seen " + max + ")");
         h.assertTrue(none > 0 && none < 400, "Some kills drop nothing, most drop blood (" + none + " of 400 empty)");
-        h.assertTrue(new ItemStack(TMRegistry.CRYSTAL_DAGGER.get()).is(ToolEvents.BLOODLUST), "The crystal dagger is a bloodlust weapon");
+        h.assertTrue(new ItemStack(TMBlades.CRYSTAL_DAGGER.get()).is(ToolEvents.BLOODLUST), "The crystal dagger is a bloodlust weapon");
         LOG.info("CHECKS {} bloodlust: 400 kills, {} empty, max {}, mean {}", TARGET, none, max, String.format("%.2f", total / 400.0));
         h.succeed();
     }
@@ -390,6 +424,8 @@ public final class VerificationChecks {
             h.assertTrue(v >= e.getValue().min() && v <= e.getValue().max(), "Tuning " + e.getKey() + " in range (" + v + ")");
         }
         h.assertTrue(TMTuning.get("katana.full_charge_ticks") == 40, "Katana full charge is 40 ticks");
+        h.assertTrue(TMTuning.get("golem.work_per_hardness") == 30 && TMTuning.get("golem.xp") == 1, "Taint Breaker work 30, experience 1");
+        h.assertTrue(TaintBreakBehavior.work(0) == 1 && TaintBreakBehavior.work(2) == 61, "Taint Breaker work follows hardness");
         h.assertTrue(TMTuning.get("warpwood_core.base_interval_ticks") == 200, "Warpwood refill base interval is 200 ticks");
         h.assertTrue(Math.abs(TMRegistry.CAP_CLOTH.get().baseCostModifier() - 0.95F) < 1e-4, "Cloth cap cost 0.95");
         h.assertTrue(Math.abs(TMRegistry.CAP_SHADOWCLOTH.get().baseCostModifier() - 0.90F) < 1e-4, "Shadowcloth cap cost 0.90");
@@ -397,17 +433,200 @@ public final class VerificationChecks {
         h.assertTrue(Math.abs(TMRegistry.CAP_SHADOWMETAL.get().baseCostModifier() - 0.70F) < 1e-4, "Shadowmetal cap cost 0.70");
         h.assertTrue(TMRegistry.ROD_WARPWOOD.get().capacity() == 250, "Warpwood rod holds 250");
         h.assertTrue(TMRegistry.ROD_WARPWOOD_STAFF.get().capacity() == 500, "Warpwood staff holds 500");
-        double[] katanas = {damage(TMRegistry.THAUMIUM_KATANA.get().getDefaultInstance()), damage(TMRegistry.VOIDMETAL_KATANA.get().getDefaultInstance()),
-                damage(TMRegistry.SHADOWMETAL_KATANA.get().getDefaultInstance())};
+        double[] katanas = {damage(TMBlades.THAUMIUM_KATANA.get().getDefaultInstance()), damage(TMBlades.VOIDMETAL_KATANA.get().getDefaultInstance()),
+                damage(TMBlades.SHADOWMETAL_KATANA.get().getDefaultInstance())};
         h.assertTrue(katanas[0] == 14.25 && katanas[1] == 17.55 && katanas[2] == 20.75, "Katana damage 14.25 / 17.55 / 20.75");
-        var food = TMRegistry.MAGIC_FUNGUAR.get().getDefaultInstance().get(DataComponents.FOOD);
+        var food = TMConsumables.MAGIC_FUNGUAR.get().getDefaultInstance().get(DataComponents.FOOD);
         h.assertTrue(food != null && food.nutrition() == 5, "Magic funguar restores 5 hunger");
-        h.assertTrue(TMRegistry.MAGIC_FUNGUAR.get().getDefaultInstance().has(TMDataComponents.ASPECT_REWARD.get()), "Magic funguar grants aspects");
-        h.assertTrue(new ItemStack(TMRegistry.SHADOW_FORTRESS_HELMET.get()).is(GearEvents.FORTRESS_ARMOR), "Shadow fortress helm is fortress armour");
-        h.assertTrue(new ItemStack(TMRegistry.VOIDWALKER_BOOTS.get()).is(GearEvents.VOIDWALKER_BOOTS), "Voidwalker boots are tagged");
-        h.assertTrue(new ItemStack(TMRegistry.VOIDWALKER_SASH.get()).is(GearEvents.SPEED_SASHES), "Voidwalker sash is a speed sash");
+        h.assertTrue(TMConsumables.MAGIC_FUNGUAR.get().getDefaultInstance().has(TMDataComponents.ASPECT_REWARD.get()), "Magic funguar grants aspects");
+        h.assertTrue(new ItemStack(TMArmor.SHADOW_FORTRESS_HELMET.get()).is(GearEvents.FORTRESS_ARMOR), "Shadow fortress helm is fortress armour");
+        h.assertTrue(new ItemStack(TMArmor.VOIDWALKER_BOOTS.get()).is(GearEvents.VOIDWALKER_BOOTS), "Voidwalker boots are tagged");
+        h.assertTrue(new ItemStack(TMArmor.VOIDWALKER_SASH.get()).is(GearEvents.SPEED_SASHES), "Voidwalker sash is a speed sash");
         LOG.info("CHECKS {} balance: {} tuning keys in range, caps 0.95/0.90/0.85/0.70, rods 250/500, katanas {}/{}/{}, funguar food 5",
                 TARGET, TMTuning.DEFAULTS.size(), katanas[0], katanas[1], katanas[2]);
+        h.succeed();
+    }
+
+    // ---- 0.9.7 audit ----
+
+    private static ItemStack wand(int perditio) {
+        ItemStack wand = new ItemStack(TTItems.WAND.get());
+        wand.set(TTDataComponents.WAND_PARTS.get(), new WandParts(TMRegistry.CAP_CLOTH.get(), TMRegistry.ROD_WARPWOOD.get(), false));
+        WandVisHelper.setStored(wand, TTAspects.PERDITIO, perditio);
+        return wand;
+    }
+
+    private static int perditio(ItemStack wand) {
+        return WandVisHelper.storedIn(wand, TTAspects.PERDITIO);
+    }
+
+    private static void repairTick(GameTestHelper h, ServerPlayer player, ItemStack tool) {
+        player.tickCount = 0;
+        TMBlades.THAUMIC_DISASSEMBLER.get().inventoryTick(tool, h.getLevel(), player, null);
+    }
+
+    private static void disassemblerRepair(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        ItemStack tool = new ItemStack(TMBlades.THAUMIC_DISASSEMBLER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        ItemStack first = wand(1000);
+        player.getInventory().setItem(1, first);
+        int price = (int) (Math.round((float) TMTuning.get("disassembler.repair_vis") * 100)
+                * WandVisHelper.costFactor(first, player, TTAspects.PERDITIO, false));
+        h.assertTrue(price > 0, "A repair has a price (" + price + ")");
+
+        repairTick(h, player, tool);
+        h.assertTrue(perditio(first) == 1000, "An undamaged tool takes no vis");
+        tool.setDamageValue(3);
+        repairTick(h, player, tool);
+        h.assertTrue(tool.getDamageValue() == 2, "One point mended");
+        h.assertTrue(perditio(first) == 1000 - price, "The wand paid " + price + " centivis, holds " + perditio(first));
+
+        // Two wands that each hold part of the price: neither pays and nothing is mended.
+        ItemStack second = wand(price - 1);
+        WandVisHelper.setStored(first, TTAspects.PERDITIO, price - 1);
+        player.getInventory().setItem(2, second);
+        repairTick(h, player, tool);
+        h.assertTrue(tool.getDamageValue() == 2, "No repair for part of the price");
+        h.assertTrue(perditio(first) == price - 1 && perditio(second) == price - 1, "Part of the price is never taken");
+
+        // The first wand is short, the second can pay: only the second does.
+        WandVisHelper.setStored(second, TTAspects.PERDITIO, price);
+        repairTick(h, player, tool);
+        h.assertTrue(tool.getDamageValue() == 1 && perditio(first) == price - 1 && perditio(second) == 0, "The wand that can pay does");
+        repairTick(h, player, tool);
+        h.assertTrue(tool.getDamageValue() == 1, "Empty wands mend nothing");
+        LOG.info("CHECKS {} disassembler repair: {} centivis a point, all or nothing", TARGET, price);
+        h.succeed();
+    }
+
+    private static void disassemblerSaves(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        player.setShiftKeyDown(true);
+        ItemStack tool = new ItemStack(TMBlades.THAUMIC_DISASSEMBLER.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        var ops = h.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        boolean off = false;
+        for (int i = 0; i < tool.get(TMDataComponents.MINING_MODES.get()).speeds().size(); i++) {
+            tool.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
+            float speed = tool.get(TMDataComponents.MINING_MODES.get()).speed();
+            var saved = ItemStack.CODEC.encodeStart(ops, tool);
+            h.assertTrue(saved.error().isEmpty(), "The disassembler saves at speed " + speed + ": " + saved.error().map(e -> e.message()).orElse(""));
+            ItemStack back = ItemStack.CODEC.parse(ops, saved.getOrThrow()).getOrThrow();
+            float mining = tool.getDestroySpeed(Blocks.STONE.defaultBlockState());
+            h.assertTrue(back.getDestroySpeed(Blocks.STONE.defaultBlockState()) == mining
+                    && tool.get(TMDataComponents.MINING_MODES.get()).equals(back.get(TMDataComponents.MINING_MODES.get())),
+                    "The disassembler loads as it was at speed " + speed);
+            h.assertTrue(speed == 0 ? mining < 0.001F : mining == speed, "Stone is mined at " + mining + " in mode " + speed);
+            off |= speed == 0;
+        }
+        h.assertTrue(off, "The off mode was checked");
+        LOG.info("CHECKS {} disassembler: saves and loads in every mode", TARGET);
+        h.succeed();
+    }
+
+    private static void inscriptionHits(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        for (var inscription : TMDataComponents.Inscription.values()) {
+            var cow = h.spawnWithNoFreeWill(EntityType.COW, 1, 2, 1);
+            ItemStack katana = new ItemStack(TMBlades.THAUMIUM_KATANA.get());
+            katana.set(TMDataComponents.INSCRIPTION.get(), inscription);
+            TMBlades.THAUMIUM_KATANA.get().hurtEnemy(katana, cow, player);
+            boolean burns = cow.getRemainingFireTicks() > 0;
+            boolean taint = cow.hasEffect(TTMobEffects.FLUX_TAINT);
+            boolean wither = cow.hasEffect(MobEffects.WITHER);
+            h.assertTrue(burns == (inscription == TMDataComponents.Inscription.FIRE), inscription + " burning " + burns);
+            h.assertTrue(taint == (inscription == TMDataComponents.Inscription.TAINT), inscription + " flux taint " + taint);
+            h.assertTrue(wither == (inscription == TMDataComponents.Inscription.UNDEAD), inscription + " wither " + wither);
+            cow.discard();
+        }
+        LOG.info("CHECKS {} katana inscriptions: plain hits burn, taint and wither", TARGET);
+        h.succeed();
+    }
+
+    private static void packFiles(GameTestHelper h) {
+        var bad = TaintedMagic.id("fire");
+        var broken = InscriptionHits.merge(java.util.Map.of(bad, JsonParser.parseString("{\"burn_seconds\": -4}")));
+        h.assertTrue(broken.get(TMDataComponents.Inscription.FIRE).burnSeconds() == 5, "A broken inscription file leaves the shipped one");
+        // "a_pack" sorts before the shipped "blades" and "defaults", and still wins.
+        var values = TMTuning.merge(java.util.Map.of(
+                TaintedMagic.id("blades"), JsonParser.parseString("{\"katana\": {\"reach\": 5}}"),
+                TaintedMagic.id("a_pack"), JsonParser.parseString("{\"katana\": {\"reach\": 9, \"cooldown_ticks\": -1, \"nonsense\": 2}}")));
+        h.assertTrue(values.get("katana.reach") == 9.0, "A pack's tuning wins over the shipped file (" + values.get("katana.reach") + ")");
+        var golem = TMTuning.merge(java.util.Map.of(TaintedMagic.id("a_pack"),
+                JsonParser.parseString("{\"golem\": {\"work_per_hardness\": 12, \"xp\": -3}}")));
+        h.assertTrue(golem.equals(java.util.Map.of("golem.work_per_hardness", 12.0)), "Golem numbers come from packs, bad ones are skipped (" + golem + ")");
+        h.assertTrue(values.size() == 1, "Out of range and unknown keys are skipped (" + values + ")");
+        LOG.info("CHECKS {} pack data: broken files skipped, pack tuning wins", TARGET);
+        h.succeed();
+    }
+
+    private static Spell spell(String partName, String... settings) {
+        SpellNode node = SpellNode.of(part(partName));
+        for (String key : settings) node = node.withSetting(key, 1);
+        return new Spell(CastStyle.INSTANT, SpellNode.of(Spell.ORIGIN).then(node));
+    }
+
+    /** Casts at the caster's own spot, so nothing is hit, and returns how many casts gave a point of sticky warp. */
+    private static int warpFrom(ServerPlayer player, Spell spell, int casts) {
+        int before = WarpHelper.getWarp(player).get(WarpType.NORMAL);
+        for (int i = 0; i < casts; i++) Spells.cast(player, ItemStack.EMPTY, spell, List.of(SpellTarget.origin(player)), 1.0F);
+        return WarpHelper.getWarp(player).get(WarpType.NORMAL) - before;
+    }
+
+    private static void backlash(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        int shielded = warpFrom(player, spell("eldritch", "sanity"), 300);
+        int open = warpFrom(player, spell("eldritch"), 300);
+        h.assertTrue(shielded == 0, "Sanity stops the warp (" + shielded + ")");
+        h.assertTrue(open >= 5 && open <= 80, "About one Eldritch cast in ten warps the caster (" + open + " of 300)");
+        warpFrom(player, spell("taint", "tainturgy"), 300);
+        h.assertTrue(!player.hasEffect(TTMobEffects.VIS_EXHAUST), "Tainturgy stops the Vis Exhaust");
+        warpFrom(player, spell("taint"), 300);
+        h.assertTrue(player.hasEffect(TTMobEffects.VIS_EXHAUST), "Taint can give its caster Vis Exhaust");
+        LOG.info("CHECKS {} spell backlash: eldritch warped {} of 300 casts, none with sanity", TARGET, open);
+        h.succeed();
+    }
+
+    private static void corrosive(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        for (String name : List.of("taint", "eldritch")) {
+            var normal = name.equals("taint") ? MobEffects.POISON : MobEffects.WEAKNESS;
+            for (boolean corrosive : new boolean[] {false, true}) {
+                Pig pig = pig(h, 1, 1);
+                Spell spell = corrosive ? spell(name, "corrosive") : spell(name);
+                Spells.cast(player, ItemStack.EMPTY, spell, List.of(SpellTarget.entity(pig, new Vec3(0, 0, 1))), 1.0F);
+                h.assertTrue(pig.hasEffect(MobEffects.WITHER) == corrosive, name + " withers only with Corrosive");
+                h.assertTrue(pig.hasEffect(normal) != corrosive, name + " keeps its normal effect only without Corrosive");
+                pig.discard();
+            }
+        }
+        LOG.info("CHECKS {} corrosive: taint and eldritch trade their effect for wither", TARGET);
+        h.succeed();
+    }
+
+    private static void maceWithoutCaster(GameTestHelper h) {
+        Pig pig = pig(h, 1, 1);
+        float before = pig.getHealth();
+        SpellNode mace = SpellNode.of(part("mage_mace")).withSetting("bloodlust", 1);
+        // What a delayed spell looks like once its caster has logged out.
+        Spells.resume(h.getLevel(), new SpellContinuation(List.of(mace), SpellState.DEFAULT, java.util.Optional.of(UUID.randomUUID()), UUID.randomUUID()),
+                List.of(SpellTarget.entity(pig, new Vec3(0, 0, 1))));
+        h.assertTrue(pig.getHealth() < before, "The mace still lands without its caster");
+        LOG.info("CHECKS {} mage's mace: lands without a caster", TARGET);
+        h.succeed();
+    }
+
+    private static void hoe(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        BlockPos at = new BlockPos(1, 1, 1);
+        h.setBlock(at, Blocks.FARMLAND);
+        ItemStack hoe = new ItemStack(TMBlades.SHADOWMETAL_HOE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
+        BlockPos pos = h.absolutePos(at);
+        hoe.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        h.assertTrue(h.getLevel().getBlockState(pos).is(Blocks.DIRT), "The Shadowmetal hoe turns farmland back into dirt");
+        h.assertTrue(hoe.getDamageValue() == 1, "Untilling wears the hoe");
         h.succeed();
     }
 

@@ -1,9 +1,24 @@
 {
   "values": [
-    "taintedmagic:primordial_edge",
-    "taintedmagic:shadowmetal_katana",
-    "taintedmagic:shadowmetal_sword",
-    "taintedmagic:thaumium_katana",
-    "taintedmagic:voidmetal_katana"
+    {
+      "id": "taintedmagic:primordial_edge",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_katana",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_sword",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumium_katana",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:voidmetal_katana",
+      "required": false
+    }
   ]
 }

@@ -26,8 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Thaumic Disassembler: one tool for every block. Sneak-use cycles its mining speed through the stack's
- * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself when a wand on the hotbar
- * holds the configured vis.
+ * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself with vis
+ * drained from a wand on the hotbar. One wand pays the whole price of a point or nothing is taken and nothing is mended.
  */
 public class DisassemblerItem extends WeaponItem {
     public DisassemblerItem(Properties props) {
@@ -59,7 +59,7 @@ public class DisassemblerItem extends WeaponItem {
         int every = (int) TMTuning.get("disassembler.repair_interval_ticks");
         if (owner instanceof Player player && stack.isDamaged() && owner.tickCount % every == 0
                 && GearProfiles.repairAspect(level.registryAccess(), stack).filter(aspect -> WandVisHelper.consumeVisFromHotbar(
-                        player, (float) TMTuning.get("disassembler.repair_vis"), aspect, false)).isPresent()) {
+                        player, (float) TMTuning.get("disassembler.repair_vis"), aspect, true)).isPresent()) {
             stack.setDamageValue(stack.getDamageValue() - 1);
         }
     }

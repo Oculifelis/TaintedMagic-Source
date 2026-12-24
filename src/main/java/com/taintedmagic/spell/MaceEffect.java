@@ -6,7 +6,9 @@ import com.leclowndu93150.thaumaturge.api.spell.cast.CastContext;
 import com.leclowndu93150.thaumaturge.api.spell.cast.SpellTarget;
 import com.mojang.serialization.Codec;
 import com.taintedmagic.event.ToolEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -45,13 +47,19 @@ public final class MaceEffect extends AbstractEffectBehavior {
         SpellUtil.hostile(ctx, target.entity()).ifPresent(living -> {
             float damage = damagePerPower * power;
             float before = living.getHealth();
-            living.hurtServer(ctx.level(), SpellUtil.blow(ctx), damage);
-            double dx = ctx.caster().getX() - living.getX();
-            double dz = ctx.caster().getZ() - living.getZ();
-            living.knockback(knockback, dx, dz);
-            if (SpellUtil.setting(ctx, "bloodlust", 0) > 0) {
-                ctx.caster().heal(Math.max(0, before - living.getHealth()) * bloodlustHeal);
-                if (living.isDeadOrDying()) {
+            if (!living.hurtServer(ctx.level(), SpellUtil.blow(ctx), damage)) {
+                return;
+            }
+            // A delayed spell can land after its caster has logged out, died or changed dimension.
+            LivingEntity caster = ctx.caster();
+            if (caster != null) {
+                living.knockback(knockback, caster.getX() - living.getX(), caster.getZ() - living.getZ());
+            } else {
+                living.knockback(knockback, -target.direction().x, -target.direction().z);
+            }
+            if (caster != null && SpellUtil.setting(ctx, "bloodlust", 0) > 0) {
+                caster.heal(Math.max(0, before - living.getHealth()) * bloodlustHeal);
+                if (living.isDeadOrDying() && caster instanceof Player) {
                     ItemEntity blood = ToolEvents.blood(ctx.level(), living);
                     if (blood != null) {
                         ctx.level().addFreshEntity(blood);

@@ -36,6 +36,10 @@ public final class WeatherEffect extends AbstractEffectBehavior {
             return;
         }
         ServerLevel level = ctx.level();
+        // Where the sky has no weather (the Nether, the End) the cast does nothing, as in the original.
+        if (!level.canHaveWeather()) {
+            return;
+        }
         if (level.isRaining()) {
             level.getServer().setWeatherParameters(durationTicks, 0, false, false);
         } else {

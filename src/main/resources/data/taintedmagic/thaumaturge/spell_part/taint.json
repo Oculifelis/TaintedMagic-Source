@@ -10,9 +10,35 @@
       },
       {
         "effect": "minecraft:poison",
-        "seconds": 3
+        "seconds": 5,
+        "amplifier": 1
       }
-    ]
+    ],
+    "swap": {
+      "setting": "corrosive",
+      "effects": [
+        {
+          "effect": "thaumaturge:flux_taint",
+          "seconds": 5
+        },
+        {
+          "effect": "minecraft:wither",
+          "seconds": 5,
+          "amplifier": 1
+        }
+      ]
+    },
+    "backlash": {
+      "chance": 0.065,
+      "blocked_by": "tainturgy",
+      "effects": [
+        {
+          "effect": "thaumaturge:vis_exhaust",
+          "seconds": 50,
+          "amplifier": 2
+        }
+      ]
+    }
   },
   "color": 9322408,
   "complexity": 3,
@@ -42,6 +68,20 @@
       "max": 2,
       "default": 0,
       "complexity": 2.0
+    },
+    {
+      "key": "corrosive",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "complexity": 2.0
+    },
+    {
+      "key": "tainturgy",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "complexity": 1.0
     }
   ]
 }

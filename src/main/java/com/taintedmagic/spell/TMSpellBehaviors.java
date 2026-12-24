@@ -40,5 +40,6 @@ public final class TMSpellBehaviors {
 
     public static void register(IEventBus bus) {
         BEHAVIORS.register(bus);
+        Backlash.register();
     }
 }
