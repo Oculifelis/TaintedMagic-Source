@@ -4,8 +4,11 @@ import com.taintedmagic.TaintedMagic;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -13,7 +16,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
  * Every Tainted Magic tunable. Read from {@code data/<ns>/tainted/tuning/*.json}: {@code {"warpwood_core": {"min_interval_ticks": 40}}}.
- * Files merge in load order; an unknown key or a value out of range is skipped with a log line, the rest still applies.
+ * This mod's files apply first and pack files after them; an unknown key or a value out of range is skipped with a log line, the rest still applies.
  */
 public final class TMTuning {
     public record Spec(double def, double min, double max) {
@@ -39,6 +42,8 @@ public final class TMTuning {
         DEFAULTS.put("mask.devil_ward_chance", new Spec(0.5, 0, 1));
         // Voidwalker's Sash in speed mode, worn with Voidwalker boots: extra movement speed (fraction of base).
         DEFAULTS.put("voidwalker.sash_speed_bonus", new Spec(0.8, 0, 10));
+        // ... and extra jump strength (added to the boots' own jump bonus).
+        DEFAULTS.put("voidwalker.sash_jump_bonus", new Spec(0.15, 0, 2));
         // Katanas: hold use, release to strike the crosshair target for up to twice the blade's damage (full at
         // full_charge_ticks); inscriptions fire on a wind-up of at least inscription_charge_ticks.
         DEFAULTS.put("katana.min_charge_ticks", new Spec(5, 0, 1000));
@@ -59,12 +64,18 @@ public final class TMTuning {
         DEFAULTS.put("primordial_edge.range", new Spec(15, 1, 64));
         DEFAULTS.put("primordial_edge.pull", new Spec(0.2, 0, 5));
         DEFAULTS.put("primordial_edge.close_damage", new Spec(1, 0, 100));
-        // Thaumic Disassembler: mends one point every interval for this much perditio vis from a hotbar wand.
+        // Thaumic Disassembler: mends one point every interval for this much vis (0.05, five hundredths) from a hotbar wand.
         DEFAULTS.put("disassembler.repair_interval_ticks", new Spec(20, 1, 12000));
-        DEFAULTS.put("disassembler.repair_vis", new Spec(5, 0, 1000));
+        DEFAULTS.put("disassembler.repair_vis", new Spec(0.05, 0, 1000));
         // Bloodlust: each kill sheds 0..max_drops crystal blood.
         DEFAULTS.put("bloodlust.max_drops", new Spec(4, 0, 64));
+        // Taint Breaker seal: work for each point of a block's hardness, and the golem experience for each block cleared.
+        DEFAULTS.put("golem.work_per_hardness", new Spec(30, 0, 10000));
+        DEFAULTS.put("golem.xp", new Spec(1, 0, 1000));
     }
+
+    /** The names of the files this mod ships in {@code data/taintedmagic/tainted/tuning}. */
+    private static final Set<String> SHIPPED = Set.of("defaults", "blades");
 
     private static volatile Map<String, Double> values = Map.of();
 
@@ -83,36 +94,53 @@ public final class TMTuning {
 
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager rm, ProfilerFiller profiler) {
-            Map<String, Double> next = new LinkedHashMap<>();
-            new java.util.TreeMap<>(files).forEach((file, json) -> {
-                if (!json.isJsonObject()) {
-                    TaintedMagic.LOG.error("Tainted tuning {}: not an object (skipped)", file);
-                    return;
+            values = merge(files);
+            TaintedMagic.LOG.info("Tainted tuning: {} files, {} values", files.size(), values.size());
+        }
+    }
+
+    /**
+     * One map of values from every tuning file. This mod's own files go first and the others follow by name, so a pack
+     * file wins over the shipped numbers whatever it is called.
+     */
+    public static Map<String, Double> merge(Map<ResourceLocation, JsonElement> files) {
+        Map<String, Double> next = new LinkedHashMap<>();
+        shippedFirst(files, SHIPPED).forEach((file, json) -> {
+            if (!json.isJsonObject()) {
+                TaintedMagic.LOG.error("Tainted tuning {}: not an object (skipped)", file);
+                return;
+            }
+            for (Map.Entry<String, JsonElement> group : json.getAsJsonObject().entrySet()) {
+                if (!group.getValue().isJsonObject()) {
+                    TaintedMagic.LOG.error("Tainted tuning {}: '{}' is not an object (skipped)", file, group.getKey());
+                    continue;
                 }
-                for (Map.Entry<String, JsonElement> group : json.getAsJsonObject().entrySet()) {
-                    if (!group.getValue().isJsonObject()) {
-                        TaintedMagic.LOG.error("Tainted tuning {}: '{}' is not an object (skipped)", file, group.getKey());
+                JsonObject g = group.getValue().getAsJsonObject();
+                for (Map.Entry<String, JsonElement> e : g.entrySet()) {
+                    String key = group.getKey() + "." + e.getKey();
+                    Spec spec = DEFAULTS.get(key);
+                    if (spec == null || !e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) {
+                        TaintedMagic.LOG.error("Tainted tuning {}: unknown or non-numeric '{}' (skipped)", file, key);
                         continue;
                     }
-                    JsonObject g = group.getValue().getAsJsonObject();
-                    for (Map.Entry<String, JsonElement> e : g.entrySet()) {
-                        String key = group.getKey() + "." + e.getKey();
-                        Spec spec = DEFAULTS.get(key);
-                        if (spec == null || !e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) {
-                            TaintedMagic.LOG.error("Tainted tuning {}: unknown or non-numeric '{}' (skipped)", file, key);
-                            continue;
-                        }
-                        double v = e.getValue().getAsDouble();
-                        if (v < spec.min() || v > spec.max()) {
-                            TaintedMagic.LOG.error("Tainted tuning {}: '{}' = {} outside {}..{} (skipped)", file, key, v, spec.min(), spec.max());
-                            continue;
-                        }
-                        next.put(key, v);
+                    double v = e.getValue().getAsDouble();
+                    if (v < spec.min() || v > spec.max()) {
+                        TaintedMagic.LOG.error("Tainted tuning {}: '{}' = {} outside {}..{} (skipped)", file, key, v, spec.min(), spec.max());
+                        continue;
                     }
+                    next.put(key, v);
                 }
-            });
-            values = Map.copyOf(next);
-            TaintedMagic.LOG.info("Tainted tuning: {} files, {} values", files.size(), next.size());
-        }
+            }
+        });
+        return Map.copyOf(next);
+    }
+
+    /** The files in the order they apply: this mod's own ones first, then the rest by name. */
+    static <T> Map<ResourceLocation, T> shippedFirst(Map<ResourceLocation, T> files, Set<String> own) {
+        var order = Comparator.comparing((ResourceLocation file) -> !(file.getNamespace().equals(TaintedMagic.MODID)
+                && own.contains(file.getPath()))).thenComparing(Comparator.naturalOrder());
+        Map<ResourceLocation, T> sorted = new TreeMap<>(order);
+        sorted.putAll(files);
+        return sorted;
     }
 }

@@ -7,6 +7,7 @@ import com.leclowndu93150.thaumaturge.api.golems.seals.ISealEntity;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealArea;
 import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
 import com.taintedmagic.TMGolems;
+import com.taintedmagic.data.TMTuning;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -21,12 +22,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Taint Breaker seal: scans its area for blocks in {@code taintedmagic:golem_clears_taint} and lets a Shadowmetal golem
- * chip each one away, dropping its normal loot. Work per block scales with hardness; stronger golems chip faster.
+ * chip each one away, dropping its normal loot. Work per block scales with hardness; stronger golems chip faster. The work
+ * and the experience for a cleared block are tuning keys under {@code golem.*}.
  */
 public final class TaintBreakBehavior implements ISealBehavior {
     private static final int SCAN_STAGGER = 17;
-    private static final float WORK_PER_HARDNESS = 30.0F;
-    private static final int XP = 1;
 
     private final Map<Integer, BlockPos> claims = new HashMap<>();
     private int clock;
@@ -43,9 +43,14 @@ public final class TaintBreakBehavior implements ISealBehavior {
         }
         Task task = Task.atBlock(seal.pos(), cell);
         task.setPriority(seal.priority());
-        task.setData((int) (level.getBlockState(cell).getDestroySpeed(level, cell) * WORK_PER_HARDNESS) + 1);
+        task.setData(work(level.getBlockState(cell).getDestroySpeed(level, cell)));
         GolemHelper.addGolemTask(level, task);
         claims.put(task.id(), cell.immutable());
+    }
+
+    /** How much chipping a block of this hardness takes, never less than one. */
+    public static int work(float hardness) {
+        return (int) (hardness * (float) TMTuning.get("golem.work_per_hardness")) + 1;
     }
 
     private static boolean isWorkable(Level level, BlockPos pos) {
@@ -86,14 +91,14 @@ public final class TaintBreakBehavior implements ISealBehavior {
             task.setData(left);
             SoundType sound = state.getSoundType(level, pos, golem.asEntity());
             level.playSound(null, pos, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 8.0F, sound.getPitch() * 0.5F);
-            float total = state.getDestroySpeed(level, pos) * WORK_PER_HARDNESS + 1;
+            float total = work(state.getDestroySpeed(level, pos));
             level.destroyBlockProgress(breaker, pos, Mth.clamp(Mth.floor(9 * (1.0F - left / total)), 0, 9));
             return false;
         }
         level.destroyBlockProgress(breaker, pos, -1);
         Block.dropResources(state, level, pos, level.getBlockEntity(pos), golem.asEntity(), ItemStack.EMPTY);
         level.destroyBlock(pos, false, golem.asEntity());
-        golem.addRankXp(XP);
+        golem.addRankXp((int) TMTuning.get("golem.xp"));
         finish(task);
         return true;
     }

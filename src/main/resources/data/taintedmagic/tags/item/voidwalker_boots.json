@@ -1,5 +1,8 @@
 {
   "values": [
-    "taintedmagic:voidwalker_boots"
+    {
+      "id": "taintedmagic:voidwalker_boots",
+      "required": false
+    }
   ]
 }

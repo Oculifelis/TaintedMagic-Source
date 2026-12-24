@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:shadow_ore",
-    "taintedmagic:shadowmetal_block"
+    {
+      "id": "taintedmagic:shadow_ore",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_block",
+      "required": false
+    }
   ]
 }

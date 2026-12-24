@@ -1,6 +1,12 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_shovel",
-    "taintedmagic:thaumic_disassembler"
+    {
+      "id": "taintedmagic:shadowmetal_shovel",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumic_disassembler",
+      "required": false
+    }
   ]
 }

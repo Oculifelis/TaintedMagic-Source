@@ -2,7 +2,8 @@ package com.taintedmagic.client;
 
 import com.leclowndu93150.thaumaturge.client.entity.TTModelLayers;
 import com.leclowndu93150.thaumaturge.client.model.gear.FortressArmorModel;
-import com.taintedmagic.TMRegistry;
+import com.taintedmagic.TMArmor;
+import com.taintedmagic.TMConfig;
 import com.taintedmagic.TaintedMagic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -20,13 +21,15 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @Mod(value = TaintedMagic.MODID, dist = Dist.CLIENT)
 public final class TaintedMagicClient {
     public TaintedMagicClient(IEventBus modBus) {
-        modBus.addListener(TaintedMagicClient::onClientExtensions);
+        if (TMConfig.Group.ARMOR.on()) {
+            modBus.addListener(TaintedMagicClient::onClientExtensions);
+        }
     }
 
     private static void onClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new FortressModel(), TMRegistry.SHADOW_FORTRESS_HELMET.get(), TMRegistry.SHADOW_FORTRESS_CHESTPLATE.get(),
-                TMRegistry.SHADOW_FORTRESS_LEGGINGS.get(), TMRegistry.VOID_FORTRESS_HELMET.get(),
-                TMRegistry.VOID_FORTRESS_CHESTPLATE.get(), TMRegistry.VOID_FORTRESS_LEGGINGS.get());
+        event.registerItem(new FortressModel(), TMArmor.SHADOW_FORTRESS_HELMET.get(), TMArmor.SHADOW_FORTRESS_CHESTPLATE.get(),
+                TMArmor.SHADOW_FORTRESS_LEGGINGS.get(), TMArmor.VOID_FORTRESS_HELMET.get(),
+                TMArmor.VOID_FORTRESS_CHESTPLATE.get(), TMArmor.VOID_FORTRESS_LEGGINGS.get());
     }
 
     /** Picks the head, chest or legs part of the fortress model by the slot being drawn. */

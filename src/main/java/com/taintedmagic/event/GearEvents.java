@@ -50,6 +50,7 @@ public final class GearEvents {
     private static final ResourceLocation SET_ARMOR = TaintedMagic.id("fortress_set_armor");
     private static final ResourceLocation SET_TOUGHNESS = TaintedMagic.id("fortress_set_toughness");
     private static final ResourceLocation SASH_SPEED = TaintedMagic.id("voidwalker_sash_speed");
+    private static final ResourceLocation SASH_JUMP = TaintedMagic.id("voidwalker_sash_jump");
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final int MASK_DEVIL = 0;
     private static final int MASK_GHOST = 1;
@@ -142,6 +143,8 @@ public final class GearEvents {
         boolean sashSpeed = player.getItemBySlot(EquipmentSlot.FEET).is(VOIDWALKER_BOOTS) && wearsSpeedSash(player);
         setModifier(player, Attributes.MOVEMENT_SPEED, SASH_SPEED, sashSpeed ? TMTuning.get("voidwalker.sash_speed_bonus") : 0,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setModifier(player, Attributes.JUMP_STRENGTH, SASH_JUMP, sashSpeed ? TMTuning.get("voidwalker.sash_jump_bonus") : 0,
+                AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static boolean wearsSpeedSash(Player player) {

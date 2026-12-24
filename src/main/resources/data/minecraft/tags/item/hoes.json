@@ -1,5 +1,8 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_hoe"
+    {
+      "id": "taintedmagic:shadowmetal_hoe",
+      "required": false
+    }
   ]
 }

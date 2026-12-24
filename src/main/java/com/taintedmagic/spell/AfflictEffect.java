@@ -18,7 +18,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Magic damage per power level, then each listed effect. The part's {@code duration} setting (if it has one)
- * multiplies effect lengths; {@code amplify} (if it has one) raises their level.
+ * multiplies effect lengths; {@code amplify} (if it has one) raises their level. With {@code swap}, a setting of the part
+ * trades the effect list for another one (the original's Corrosive upgrade). {@code backlash} is what a cast can do to its
+ * caster ({@link Backlash}).
  */
 public final class AfflictEffect extends AbstractEffectBehavior {
     public record Affliction(Holder<MobEffect> effect, float seconds, int amplifier) {
@@ -26,21 +28,43 @@ public final class AfflictEffect extends AbstractEffectBehavior {
                 BuiltInRegistries.MOB_EFFECT.holderByNameCodec().fieldOf("effect").forGetter(Affliction::effect),
                 Codec.floatRange(0, 3600).optionalFieldOf("seconds", 5F).forGetter(Affliction::seconds),
                 Codec.intRange(0, 9).optionalFieldOf("amplifier", 0).forGetter(Affliction::amplifier)).apply(i, Affliction::new));
+
+        MobEffectInstance instance(int lengthen, int amplify) {
+            return new MobEffectInstance(effect, Math.round(seconds * 20 * lengthen), amplifier + amplify);
+        }
+    }
+
+    /** While {@code setting} is above zero, {@code effects} replace the part's normal ones. */
+    public record Swap(String setting, List<Affliction> effects) {
+        static final Codec<Swap> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("setting").forGetter(Swap::setting),
+                Affliction.CODEC.listOf().fieldOf("effects").forGetter(Swap::effects)).apply(i, Swap::new));
     }
 
     public static final MapCodec<AfflictEffect> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.floatRange(0, 100).optionalFieldOf("damage_per_power", 2F).forGetter(e -> e.damagePerPower),
             Affliction.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(e -> e.effects),
+            Swap.CODEC.optionalFieldOf("swap").forGetter(e -> e.swap),
+            Backlash.CODEC.optionalFieldOf("backlash").forGetter(e -> e.backlash),
             SpellUtil.SOUND.optionalFieldOf("sound").forGetter(e -> e.sound)).apply(i, AfflictEffect::new));
 
     private final float damagePerPower;
     private final List<Affliction> effects;
+    private final Optional<Swap> swap;
+    private final Optional<Backlash> backlash;
     private final Optional<Holder<SoundEvent>> sound;
 
-    public AfflictEffect(float damagePerPower, List<Affliction> effects, Optional<Holder<SoundEvent>> sound) {
+    public AfflictEffect(float damagePerPower, List<Affliction> effects, Optional<Swap> swap, Optional<Backlash> backlash,
+                         Optional<Holder<SoundEvent>> sound) {
         this.damagePerPower = damagePerPower;
         this.effects = effects;
+        this.swap = swap;
+        this.backlash = backlash;
         this.sound = sound;
+    }
+
+    public Optional<Backlash> backlash() {
+        return backlash;
     }
 
     @Override
@@ -61,9 +85,9 @@ public final class AfflictEffect extends AbstractEffectBehavior {
             }
             int lengthen = Math.max(1, SpellUtil.setting(ctx, "duration", 1));
             int amplify = SpellUtil.setting(ctx, "amplify", 0);
-            for (Affliction a : effects) {
-                living.addEffect(new MobEffectInstance(a.effect(), Math.round(a.seconds() * 20 * lengthen), a.amplifier() + amplify),
-                        ctx.caster());
+            List<Affliction> applied = swap.filter(s -> SpellUtil.setting(ctx, s.setting(), 0) > 0).map(Swap::effects).orElse(effects);
+            for (Affliction a : applied) {
+                living.addEffect(a.instance(lengthen, amplify), ctx.caster());
             }
             Vec3 at = living.position().add(0, living.getBbHeight() / 2, 0);
             ctx.fx().impact(ctx.part().fx(), at, ctx.color());

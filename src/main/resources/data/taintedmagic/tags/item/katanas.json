@@ -1,7 +1,16 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_katana",
-    "taintedmagic:thaumium_katana",
-    "taintedmagic:voidmetal_katana"
+    {
+      "id": "taintedmagic:shadowmetal_katana",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumium_katana",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:voidmetal_katana",
+      "required": false
+    }
   ]
 }

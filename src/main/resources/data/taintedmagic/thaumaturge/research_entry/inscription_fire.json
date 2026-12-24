@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "taintedmagic:feature",
+      "feature": "blades"
+    }
+  ],
   "category": "taintedmagic:taintedmagic",
   "name": "research.taintedmagic.inscription_fire.title",
   "parents": [

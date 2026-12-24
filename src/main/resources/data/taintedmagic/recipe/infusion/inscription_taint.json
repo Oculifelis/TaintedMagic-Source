@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "taintedmagic:feature",
+      "feature": "blades"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

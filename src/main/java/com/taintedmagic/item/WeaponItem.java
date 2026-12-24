@@ -88,10 +88,14 @@ public class WeaponItem extends GearItem {
     }
 
     public static void applyOnHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        apply(stack.getOrDefault(TMDataComponents.ON_HIT.get(), List.<HitEffect>of()), target, attacker);
+    }
+
+    static void apply(List<HitEffect> effects, LivingEntity target, LivingEntity attacker) {
         if (attacker.level().isClientSide()) {
             return;
         }
-        for (HitEffect e : stack.getOrDefault(TMDataComponents.ON_HIT.get(), List.<HitEffect>of())) {
+        for (HitEffect e : effects) {
             target.addEffect(new MobEffectInstance(e.effect(), e.ticks(), e.amplifier()), attacker);
         }
     }

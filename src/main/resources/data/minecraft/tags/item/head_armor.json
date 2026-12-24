@@ -1,8 +1,20 @@
 {
   "values": [
-    "taintedmagic:shadow_fortress_helmet",
-    "taintedmagic:void_fortress_helmet",
-    "taintedmagic:void_goggles",
-    "taintedmagic:warped_goggles"
+    {
+      "id": "taintedmagic:shadow_fortress_helmet",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:void_fortress_helmet",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:void_goggles",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:warped_goggles",
+      "required": false
+    }
   ]
 }

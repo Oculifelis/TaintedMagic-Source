@@ -2,8 +2,3 @@
 build/
 run/
 libs/*.jar
-*.log
-.idea/
-out/
-dist/
-__pycache__/

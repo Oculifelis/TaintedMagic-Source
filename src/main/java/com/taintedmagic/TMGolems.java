@@ -29,6 +29,8 @@ public final class TMGolems {
     public static final DeferredRegister<GolemMaterial> MATERIALS = DeferredRegister.create(GolemMaterial.REGISTRY_KEY, TaintedMagic.MODID);
     public static final DeferredRegister<SealType> SEALS = DeferredRegister.create(SealType.REGISTRY_KEY, TaintedMagic.MODID);
 
+    // Health, armor and damage stay in code: a golem material is a static registry entry whose stats are private and final,
+    // and Thaumaturge has no setter, data map or JSON for them. The Taint Breaker's own numbers are tuning keys.
     public static final DeferredHolder<GolemMaterial, GolemMaterial> SHADOWMETAL = MATERIALS.register("shadowmetal",
             () -> new GolemMaterial(List.of(TaintedMagic.id("golem_shadowmetal")),
                     TaintedMagic.id("textures/block/golem_shadowmetal.png"), 0x605AA0, 18, 8, 4,

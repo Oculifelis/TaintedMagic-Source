@@ -1,5 +1,6 @@
 package com.taintedmagic.compat;
 
+import com.taintedmagic.TMConfig;
 import com.taintedmagic.TaintedMagic;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -25,6 +26,9 @@ public final class TMJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        if (!TMConfig.Group.JEI.on()) {
+            return;
+        }
         for (String name : INFO) {
             BuiltInRegistries.ITEM.getOptional(TaintedMagic.id(name)).ifPresent(item ->
                     registration.addIngredientInfo(item, Component.translatable("jei.taintedmagic.info." + name)));

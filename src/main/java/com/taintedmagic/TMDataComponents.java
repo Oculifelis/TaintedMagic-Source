@@ -14,6 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.component.Tool;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -96,8 +97,22 @@ public final class TMDataComponents {
         public static final StreamCodec<ByteBuf, MiningModes> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()), MiningModes::speeds, ByteBufCodecs.VAR_INT, MiningModes::index, MiningModes::new);
 
+        /**
+         * The slowest speed a tool rule may hold. The tool component refuses to save a speed of zero, which would make the
+         * whole stack unsavable, so a zero mode (the tool switched off) uses this instead. Nothing with any hardness breaks at it.
+         */
+        private static final float OFF = 1.0E-6F;
+
         public float speed() {
             return speeds.get(Math.floorMod(index, speeds.size()));
+        }
+
+        /** The tool component with every mining rule set to the active speed. */
+        public Tool apply(Tool tool) {
+            var active = java.util.Optional.of(Math.max(speed(), OFF));
+            return new Tool(tool.rules().stream().map(rule -> rule.speed().isPresent()
+                    ? new Tool.Rule(rule.blocks(), active, rule.correctForDrops()) : rule).toList(),
+                    tool.defaultMiningSpeed(), tool.damagePerBlock());
         }
 
         public MiningModes next() {

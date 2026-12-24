@@ -1,10 +1,28 @@
 {
   "values": [
-    "taintedmagic:shadowmetal_axe",
-    "taintedmagic:shadowmetal_hoe",
-    "taintedmagic:shadowmetal_pickaxe",
-    "taintedmagic:shadowmetal_shovel",
-    "taintedmagic:shadowmetal_sword",
-    "taintedmagic:thaumic_disassembler"
+    {
+      "id": "taintedmagic:shadowmetal_axe",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_hoe",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_pickaxe",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_shovel",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:shadowmetal_sword",
+      "required": false
+    },
+    {
+      "id": "taintedmagic:thaumic_disassembler",
+      "required": false
+    }
   ]
 }

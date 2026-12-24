@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Thaumic Disassembler: one tool for every block. Sneak-use cycles its mining speed through the stack's
- * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself by drawing perditio vis
- * from a wand on the hotbar.
+ * {@code taintedmagic:mining_modes} list (rewriting the tool component), and it mends itself with perditio
+ * vis drained from a wand on the hotbar. One wand pays the whole price of a point or nothing is taken and nothing is mended.
  */
 public class DisassemblerItem extends WeaponItem {
     public DisassemblerItem(Properties props) {
@@ -43,9 +43,7 @@ public class DisassemblerItem extends WeaponItem {
             stack.set(TMDataComponents.MINING_MODES.get(), next);
             Tool tool = stack.get(DataComponents.TOOL);
             if (tool != null) {
-                stack.set(DataComponents.TOOL, new Tool(tool.rules().stream()
-                        .map(r -> r.speed().isPresent() ? new Tool.Rule(r.blocks(), java.util.Optional.of(next.speed()), r.correctForDrops()) : r)
-                        .toList(), tool.defaultMiningSpeed(), tool.damagePerBlock()));
+                stack.set(DataComponents.TOOL, next.apply(tool));
             }
             player.displayClientMessage(Component.translatable("tooltip.taintedmagic.disassembler.mode", formatSpeed(next.speed())), true);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -60,7 +58,7 @@ public class DisassemblerItem extends WeaponItem {
         }
         int every = (int) TMTuning.get("disassembler.repair_interval_ticks");
         if (owner instanceof Player player && stack.isDamaged() && owner.tickCount % every == 0
-                && WandVisHelper.consumeVisFromHotbar(player, (float) TMTuning.get("disassembler.repair_vis"), TTAspects.PERDITIO, false)) {
+                && WandVisHelper.consumeVisFromHotbar(player, (float) TMTuning.get("disassembler.repair_vis"), TTAspects.PERDITIO, true)) {
             stack.setDamageValue(stack.getDamageValue() - 1);
         }
     }

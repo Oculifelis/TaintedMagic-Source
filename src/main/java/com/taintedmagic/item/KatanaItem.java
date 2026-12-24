@@ -3,6 +3,7 @@ package com.taintedmagic.item;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMDataComponents.Inscription;
+import com.taintedmagic.data.InscriptionHits;
 import com.taintedmagic.data.TMTuning;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -74,7 +75,8 @@ public class KatanaItem extends WeaponItem {
         float dealt = 0;
         if (hit instanceof EntityHitResult eh && eh.getEntity() instanceof LivingEntity target) {
             float before = target.getHealth();
-            if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+            // The charged strike is magic, as in the original, so armour does not stop it.
+            if (target.hurt(player.damageSources().indirectMagic(player, player), damage)) {
                 target.knockback(0.6, -look.x, -look.z);
                 applyOnHit(stack, target, player);
                 dealt = Math.max(0, before - target.getHealth());
@@ -91,6 +93,25 @@ public class KatanaItem extends WeaponItem {
             }
         }
         player.getCooldowns().addCooldown(this, (int) TMTuning.get("katana.cooldown_ticks"));
+    }
+
+    /**
+     * Plain hits: an inscription turns the cut into fire (the target burns), magic (taint poison) or wither damage (the
+     * target withers). The armour bypass is in {@code ToolEvents}; the burn and the effects are data ({@link InscriptionHits}).
+     */
+    @Override
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        boolean hit = super.hurtEnemy(stack, target, attacker);
+        Inscription inscription = stack.get(TMDataComponents.INSCRIPTION.get());
+        if (inscription == null || attacker.level().isClientSide()) {
+            return hit;
+        }
+        InscriptionHits.Hit hits = InscriptionHits.of(inscription);
+        if (hits.burnSeconds() > 0) {
+            target.igniteForSeconds(hits.burnSeconds());
+        }
+        apply(hits.effects(), target, attacker);
+        return hit;
     }
 
     /** A burst of flame where the look ray first meets a block or a creature. Hurts creatures, never breaks blocks. */
