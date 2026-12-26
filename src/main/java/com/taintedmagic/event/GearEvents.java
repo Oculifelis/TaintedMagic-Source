@@ -49,6 +49,9 @@ public final class GearEvents {
 
     private static final ResourceLocation SET_ARMOR = TaintedMagic.id("fortress_set_armor");
     private static final ResourceLocation SET_TOUGHNESS = TaintedMagic.id("fortress_set_toughness");
+    /** The bonus Thaumaturge itself gives while one of its own fortress pieces is worn. */
+    private static final ResourceLocation THAUMATURGE_SET_ARMOR = ResourceLocation.fromNamespaceAndPath("thaumaturge", "fortress_set_armor");
+    private static final ResourceLocation THAUMATURGE_SET_TOUGHNESS = ResourceLocation.fromNamespaceAndPath("thaumaturge", "fortress_set_toughness");
     private static final ResourceLocation SASH_SPEED = TaintedMagic.id("voidwalker_sash_speed");
     private static final ResourceLocation SASH_JUMP = TaintedMagic.id("voidwalker_sash_jump");
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -121,23 +124,27 @@ public final class GearEvents {
         }
         int pieces = 0;
         boolean ours = false;
+        boolean masked = false;
         for (EquipmentSlot slot : ARMOR) {
             ItemStack stack = player.getItemBySlot(slot);
             if (stack.is(FORTRESS_SET)) {
                 pieces++;
                 ours |= stack.is(FORTRESS_ARMOR);
+                masked |= slot == EquipmentSlot.HEAD && FortressArmorItem.mask(stack) >= 0;
             }
         }
         double bonus = 0;
         if (ours && pieces >= 2) {
             bonus = pieces - 1;
-            if (mask(player) >= 0) {
+            if (masked) {
                 bonus += TMTuning.get("fortress_set.mask_bonus");
             }
         }
-        setModifier(player, Attributes.ARMOR, SET_ARMOR, bonus * TMTuning.get("fortress_set.armor_per_piece"),
+        setModifier(player, Attributes.ARMOR, SET_ARMOR,
+                beyond(player, Attributes.ARMOR, THAUMATURGE_SET_ARMOR, bonus * TMTuning.get("fortress_set.armor_per_piece")),
                 AttributeModifier.Operation.ADD_VALUE);
-        setModifier(player, Attributes.ARMOR_TOUGHNESS, SET_TOUGHNESS, bonus * TMTuning.get("fortress_set.toughness_per_piece"),
+        setModifier(player, Attributes.ARMOR_TOUGHNESS, SET_TOUGHNESS,
+                beyond(player, Attributes.ARMOR_TOUGHNESS, THAUMATURGE_SET_TOUGHNESS, bonus * TMTuning.get("fortress_set.toughness_per_piece")),
                 AttributeModifier.Operation.ADD_VALUE);
 
         boolean sashSpeed = player.getItemBySlot(EquipmentSlot.FEET).is(VOIDWALKER_BOOTS) && wearsSpeedSash(player);
@@ -145,6 +152,13 @@ public final class GearEvents {
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(player, Attributes.JUMP_STRENGTH, SASH_JUMP, sashSpeed ? TMTuning.get("voidwalker.sash_jump_bonus") : 0,
                 AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    /** What is left of a set bonus after the part Thaumaturge already gives for its own pieces in the set. */
+    private static double beyond(Player player, Holder<Attribute> attribute, ResourceLocation theirs, double total) {
+        AttributeInstance inst = player.getAttribute(attribute);
+        AttributeModifier given = inst == null ? null : inst.getModifier(theirs);
+        return given == null ? total : Math.max(0, total - given.amount());
     }
 
     private static boolean wearsSpeedSash(Player player) {

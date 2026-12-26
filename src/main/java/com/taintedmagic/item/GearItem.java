@@ -1,7 +1,9 @@
 package com.taintedmagic.item;
 
 import com.leclowndu93150.thaumaturge.api.items.IVisDiscountGear;
+import com.leclowndu93150.thaumaturge.content.equipment.FortressArmorItem;
 import com.taintedmagic.TMDataComponents;
+import com.taintedmagic.event.GearEvents;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -51,6 +53,15 @@ public class GearItem extends Item implements IVisDiscountGear {
     }
 
     static void gearTooltip(ItemStack stack, List<Component> out) {
+        if (stack.is(GearEvents.FORTRESS_ARMOR)) {
+            if (FortressArmorItem.hasGoggles(stack)) {
+                out.add(Component.translatable("item.thaumaturge.goggles_revealing").withStyle(ChatFormatting.DARK_PURPLE));
+            }
+            int mask = FortressArmorItem.mask(stack);
+            if (mask >= 0 && mask <= 2) {
+                out.add(Component.translatable("item.thaumaturge.fortress_helm.mask." + mask).withStyle(ChatFormatting.GOLD));
+            }
+        }
         int discount = visDiscount(stack);
         if (discount > 0) {
             out.add(Component.translatable("tooltip.taintedmagic.vis_discount", discount).withStyle(ChatFormatting.DARK_PURPLE));

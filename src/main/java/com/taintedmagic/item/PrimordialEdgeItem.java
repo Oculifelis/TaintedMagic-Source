@@ -53,7 +53,7 @@ public class PrimordialEdgeItem extends WeaponItem {
         if (remaining % 10 == 0) {
             server.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.3F, 0.5F);
         }
-        for (Entity e : level.getEntities(user, user.getBoundingBox().inflate(range), Entity::isAlive)) {
+        for (Entity e : level.getEntities(user, user.getBoundingBox().inflate(range), e -> pulls(user, e))) {
             Vec3 to = centre.subtract(e.position()).scale(1 / 20.0);
             double d = to.length();
             if (e instanceof LivingEntity living && !e.isInvulnerable() && e.distanceTo(user) < 2.0) {
@@ -66,5 +66,11 @@ public class PrimordialEdgeItem extends WeaponItem {
                 e.hurtMarked = true;
             }
         }
+    }
+
+    /** Everything alive but spectators and players the wielder may not hurt. */
+    private static boolean pulls(LivingEntity user, Entity e) {
+        return e.isAlive() && !e.isSpectator()
+                && !(user instanceof Player player && e instanceof Player target && !target.canHarmPlayer(player));
     }
 }

@@ -59,7 +59,7 @@ public final class MaceEffect extends AbstractEffectBehavior {
             }
             if (caster != null && SpellUtil.setting(ctx, "bloodlust", 0) > 0) {
                 caster.heal(Math.max(0, before - living.getHealth()) * bloodlustHeal);
-                if (living.isDeadOrDying() && caster instanceof Player) {
+                if (living.isDeadOrDying() && caster instanceof Player player && !ToolEvents.shedsBlood(player)) {
                     ItemEntity blood = ToolEvents.blood(ctx.level(), living);
                     if (blood != null) {
                         ctx.level().addFreshEntity(blood);

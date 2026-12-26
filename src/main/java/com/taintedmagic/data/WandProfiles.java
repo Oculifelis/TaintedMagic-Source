@@ -104,7 +104,7 @@ public final class WandProfiles {
     }
 
     private static void reload(DataMapsUpdatedEvent event) {
-        event.ifRegistry(WandRod.REGISTRY_KEY, registry -> {
+        event.ifRegistry(WandRod.REGISTRY_KEY, registry -> change("wand cores", () -> {
             for (var entry : TMRegistry.RODS.getEntries()) {
                 Rod profile = entry.getData(CORES);
                 if (profile == null) profile = Bundled.CORES.get(entry.getId().toString());
@@ -112,8 +112,8 @@ public final class WandProfiles {
                 part.taintedmagic$setCapacity(profile.capacity());
                 part.taintedmagic$setCraftCost(profile.craftCost());
             }
-        });
-        event.ifRegistry(WandCap.REGISTRY_KEY, registry -> {
+        }));
+        event.ifRegistry(WandCap.REGISTRY_KEY, registry -> change("wand caps", () -> {
             for (var entry : TMRegistry.CAPS.getEntries()) {
                 Cap profile = entry.getData(CAPS);
                 if (profile == null) profile = Bundled.CAPS.get(entry.getId().toString());
@@ -123,7 +123,20 @@ public final class WandProfiles {
                 part.taintedmagic$setAspects(profile.aspects());
                 part.taintedmagic$setCraftCost(profile.craftCost());
             }
-        });
+        }));
+    }
+
+    /**
+     * The accessor mixins are optional. One that did not apply shows up here as a failed cast, a missing method or a
+     * final field, and the parts then keep the bundled numbers they were built with.
+     */
+    private static void change(String parts, Runnable change) {
+        try {
+            change.run();
+        } catch (ClassCastException | LinkageError e) {
+            TaintedMagic.LOG.warn("Could not reach Thaumaturge's {}, so datapack changes to their numbers are off "
+                    + "and the built-in numbers are used. Everything else still works.", parts, e);
+        }
     }
 
     private WandProfiles() {}

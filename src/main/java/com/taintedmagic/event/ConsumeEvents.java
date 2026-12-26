@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMDataComponents.AspectReward;
+import com.taintedmagic.item.GearArmorItem;
 import com.taintedmagic.item.GearItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Component-driven behaviour on items we do not own: the Magic Funguar's aspect reward, and Voidsent Blood's
  * self repair on Thaumaturge's cult attire (any stack with {@code taintedmagic:self_repair} that is not one of our
- * {@link GearItem}s, which repair themselves).
+ * {@link GearItem}s or {@link GearArmorItem}s, which repair themselves).
  */
 public final class ConsumeEvents {
     private ConsumeEvents() {
@@ -41,6 +42,10 @@ public final class ConsumeEvents {
                 .ifPresent(aspect -> AspectPoolAccess.grant(player, aspect, reward.amount()));
     }
 
+    private static boolean repairsItself(ItemStack stack) {
+        return stack.getItem() instanceof GearItem || stack.getItem() instanceof GearArmorItem;
+    }
+
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide()) {
@@ -49,7 +54,7 @@ public final class ConsumeEvents {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             Integer every = stack.get(TMDataComponents.SELF_REPAIR.get());
-            if (every != null && stack.isDamaged() && !(stack.getItem() instanceof GearItem) && player.tickCount % every == 0) {
+            if (every != null && stack.isDamaged() && !repairsItself(stack) && player.tickCount % every == 0) {
                 stack.setDamageValue(stack.getDamageValue() - 1);
             }
         }
@@ -57,7 +62,7 @@ public final class ConsumeEvents {
 
     private static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.has(TMDataComponents.SELF_REPAIR.get()) && !(stack.getItem() instanceof GearItem)) {
+        if (stack.has(TMDataComponents.SELF_REPAIR.get()) && !repairsItself(stack)) {
             event.getToolTip().add(Component.translatable("tooltip.taintedmagic.voidtouched").withStyle(ChatFormatting.DARK_PURPLE));
         }
     }

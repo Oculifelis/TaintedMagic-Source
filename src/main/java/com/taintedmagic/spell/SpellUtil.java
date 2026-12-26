@@ -28,6 +28,19 @@ final class SpellUtil {
                 .map(e -> (LivingEntity) e);
     }
 
+    /**
+     * Hurts the target and says whether the rest of the spell may touch it. A target that nothing can hurt or that the
+     * PvP and team rules protect is left alone; one still flinching from an earlier hit is not.
+     */
+    static boolean strike(CastContext ctx, LivingEntity living, DamageSource source, float damage) {
+        if (living.isInvulnerableTo(source) || living instanceof Player target
+                && (target.getAbilities().invulnerable || ctx.caster() instanceof Player player && !target.canHarmPlayer(player))) {
+            return false;
+        }
+        boolean flinching = living.invulnerableTime > 10;
+        return damage <= 0 || living.hurt(source, damage) || flinching;
+    }
+
     static DamageSource magic(CastContext ctx) {
         return ctx.level().damageSources().indirectMagic(ctx.caster(), ctx.caster());
     }
