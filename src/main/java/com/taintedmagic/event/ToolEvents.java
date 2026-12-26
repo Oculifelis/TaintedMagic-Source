@@ -1,5 +1,6 @@
 package com.taintedmagic.event;
 
+import com.taintedmagic.TMConfig;
 import com.taintedmagic.TMDataComponents;
 import com.taintedmagic.TMRegistry;
 import com.taintedmagic.TaintedMagic;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -65,8 +67,16 @@ public final class ToolEvents {
         }
     }
 
-    /** Zero to {@code bloodlust.max_drops} crystal blood at the victim, or null for none. */
+    /** Whether this player's kills already shed blood because of the weapon in the main hand. */
+    public static boolean shedsBlood(Player killer) {
+        return TMConfig.Group.BLADES.on() && killer.getMainHandItem().is(BLOODLUST);
+    }
+
+    /** Zero to {@code bloodlust.max_drops} crystal blood at the victim, or null for none. None while mobs drop no loot. */
     public static ItemEntity blood(ServerLevel level, LivingEntity victim) {
+        if (!level.getGameRules().get(GameRules.MOB_DROPS)) {
+            return null;
+        }
         int count = level.getRandom().nextInt((int) TMTuning.get("bloodlust.max_drops") + 1);
         if (count == 0) {
             return null;

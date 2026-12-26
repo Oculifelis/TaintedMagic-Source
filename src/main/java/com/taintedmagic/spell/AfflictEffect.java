@@ -80,8 +80,8 @@ public final class AfflictEffect extends AbstractEffectBehavior {
     @Override
     protected void apply(CastContext ctx, SpellTarget target, float power, int index) {
         SpellUtil.hostile(ctx, target.entity()).ifPresent(living -> {
-            if (damagePerPower > 0) {
-                living.hurtServer(ctx.level(), SpellUtil.magic(ctx), damagePerPower * power);
+            if (!SpellUtil.strike(ctx, living, SpellUtil.magic(ctx), damagePerPower * power)) {
+                return;
             }
             int lengthen = Math.max(1, SpellUtil.setting(ctx, "duration", 1));
             int amplify = SpellUtil.setting(ctx, "amplify", 0);

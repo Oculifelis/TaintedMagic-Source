@@ -737,10 +737,6 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 1
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 1
       }
     ],
     "taintedmagic:warpwood_sapling": [

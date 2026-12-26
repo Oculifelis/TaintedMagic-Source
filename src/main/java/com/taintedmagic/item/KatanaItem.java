@@ -15,7 +15,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -65,7 +67,7 @@ public class KatanaItem extends WeaponItem {
             return false;
         }
         double full = TMTuning.get("katana.full_charge_ticks");
-        float damage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * (1 + Math.min(held / full, 1)));
+        float damage = (float) (attackDamage(player, stack) * (1 + Math.min(held / full, 1)));
         double reach = TMTuning.get("katana.reach");
         HitResult hit = ProjectileUtil.getHitResultOnViewVector(player, e -> e instanceof LivingEntity && e.isPickable() && e != player, reach);
         Vec3 look = player.getLookAngle();
@@ -95,6 +97,31 @@ public class KatanaItem extends WeaponItem {
         }
         player.getCooldowns().addCooldown(stack, (int) TMTuning.get("katana.cooldown_ticks"));
         return true;
+    }
+
+    /**
+     * The wielder's attack damage with this katana. The attack attribute only counts the main hand, so a katana drawn in
+     * the off hand swaps the main hand item's share for its own.
+     */
+    private static double attackDamage(Player player, ItemStack katana) {
+        AttributeInstance worn = player.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (worn == null || player.getUsedItemHand() != InteractionHand.OFF_HAND || player.getOffhandItem() != katana) {
+            return player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        }
+        AttributeInstance own = new AttributeInstance(Attributes.ATTACK_DAMAGE, changed -> {
+        });
+        own.replaceFrom(worn);
+        player.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            if (attribute.is(Attributes.ATTACK_DAMAGE)) {
+                own.removeModifier(modifier.id());
+            }
+        });
+        katana.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            if (attribute.is(Attributes.ATTACK_DAMAGE)) {
+                own.addOrUpdateTransientModifier(modifier);
+            }
+        });
+        return own.getValue();
     }
 
     /**

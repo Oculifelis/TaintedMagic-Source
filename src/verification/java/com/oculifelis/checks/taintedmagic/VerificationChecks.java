@@ -114,6 +114,15 @@ public final class VerificationChecks {
         TESTS.put("corrosive_swaps_the_effect", VerificationChecks::corrosive);
         TESTS.put("mage_mace_without_its_caster", VerificationChecks::maceWithoutCaster);
         TESTS.put("shadowmetal_hoe_untills", VerificationChecks::hoe);
+        TESTS.put("void_armor_repairs_once", VerificationChecks::voidArmorRepair);
+        TESTS.put("offhand_katana_uses_its_own_damage", VerificationChecks::offhandKatana);
+        TESTS.put("spells_leave_protected_targets_alone", VerificationChecks::protectedTargets);
+        TESTS.put("fortress_helmet_tooltip", VerificationChecks::helmetTooltip);
+        TESTS.put("crimson_blade_research_needs_its_recipe", VerificationChecks::crimsonBladeData);
+        TESTS.put("mixed_fortress_set_counts_once", VerificationChecks::mixedFortress);
+        TESTS.put("primordial_edge_skips_spectators", VerificationChecks::edgePull);
+        TESTS.put("mage_mace_blood_drops_once", VerificationChecks::maceBlood);
+        TESTS.put("planks_hold_no_more_than_their_log", VerificationChecks::plankAspects);
         TESTS.forEach((name, test) -> FUNCTIONS.register(name, () -> test));
     }
 
@@ -636,5 +645,223 @@ public final class VerificationChecks {
             if (attr.is(Attributes.ATTACK_DAMAGE)) out[0] += mod.amount();
         });
         return out[0];
+    }
+
+    // ---- 0.9.7.2 fixes ----
+
+    private static void voidArmorRepair(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        ItemStack helm = new ItemStack(TMArmor.VOID_FORTRESS_HELMET.get());
+        helm.setDamageValue(100);
+        player.setItemSlot(EquipmentSlot.HEAD, helm);
+        player.tickCount = helm.get(TMDataComponents.SELF_REPAIR.get());
+        helm.inventoryTick(h.getLevel(), player, EquipmentSlot.HEAD);
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        h.assertTrue(helm.getDamageValue() == 99, "Worn void armour mends one point at a time (" + (100 - helm.getDamageValue()) + ")");
+        int lines = tooltipLines(h, helm, "tooltip.taintedmagic.self_repair") + tooltipLines(h, helm, "tooltip.taintedmagic.voidtouched");
+        h.assertTrue(lines == 1, "The tooltip names the self repair once (" + lines + ")");
+        LOG.info("CHECKS {} void armour: mends once per interval, one tooltip line", TARGET);
+        h.succeed();
+    }
+
+    private static void offhandKatana(GameTestHelper h) {
+        ItemStack katana = new ItemStack(TMBlades.SHADOWMETAL_KATANA.get());
+        float main = strike(h, katana.copy(), ItemStack.EMPTY, InteractionHand.MAIN_HAND);
+        float bare = strike(h, ItemStack.EMPTY, katana.copy(), InteractionHand.OFF_HAND);
+        float axe = strike(h, new ItemStack(net.minecraft.world.item.Items.NETHERITE_AXE), katana.copy(), InteractionHand.OFF_HAND);
+        h.assertTrue(main > 4, "A charged strike hurts (" + main + ")");
+        h.assertTrue(Math.abs(bare - main) < 0.01, "An off hand katana strikes as hard as a main hand one (" + bare + " vs " + main + ")");
+        h.assertTrue(Math.abs(axe - main) < 0.01, "The main hand item does not change the strike (" + axe + " vs " + main + ")");
+        LOG.info("CHECKS {} off hand katana: main {}, empty main hand {}, axe in main hand {}", TARGET, main, bare, axe);
+        h.succeed();
+    }
+
+    private static void protectedTargets(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        for (String name : List.of("taint", "eldritch")) {
+            ServerPlayer target = caster(h); // a fake player can't be harmed by other players
+            cast(player, name, List.of(SpellTarget.entity(target, new Vec3(0, 0, 1))));
+            h.assertTrue(target.getActiveEffects().isEmpty(), name + " leaves a protected player alone (" + target.getActiveEffects() + ")");
+            Pig pig = pig(h, 1, 1);
+            pig.setInvulnerable(true);
+            cast(player, name, List.of(SpellTarget.entity(pig, new Vec3(0, 0, 1))));
+            h.assertTrue(pig.getActiveEffects().isEmpty(), name + " leaves an invulnerable pig alone");
+            pig.discard();
+        }
+        Pig pig = pig(h, 1, 1);
+        for (String name : List.of("taint", "eldritch")) cast(player, name, List.of(SpellTarget.entity(pig, new Vec3(0, 0, 1))));
+        h.assertTrue(pig.hasEffect(MobEffects.POISON) && pig.hasEffect(MobEffects.WEAKNESS), "Two spells at once both leave their effects");
+        LOG.info("CHECKS {} afflictions: none on protected targets, both from two quick spells", TARGET);
+        h.succeed();
+    }
+
+    private static void helmetTooltip(GameTestHelper h) {
+        for (var item : List.of(TMArmor.SHADOW_FORTRESS_HELMET.get(), TMArmor.VOID_FORTRESS_HELMET.get())) {
+            ItemStack helm = new ItemStack(item);
+            h.assertTrue(tooltipLines(h, helm, "item.thaumaturge.goggles_revealing") == 0, "A plain helmet names no goggles");
+            helm.set(TTDataComponents.GOGGLES_UPGRADE.get(), net.minecraft.util.Unit.INSTANCE);
+            helm.set(TTDataComponents.FORTRESS_MASK.get(), 1);
+            h.assertTrue(tooltipLines(h, helm, "item.thaumaturge.goggles_revealing") == 1, "The tooltip names the goggles");
+            h.assertTrue(tooltipLines(h, helm, "item.thaumaturge.fortress_helm.mask.1") == 1, "The tooltip names the mask");
+        }
+        LOG.info("CHECKS {} fortress helmets: tooltip names goggles and mask", TARGET);
+        h.succeed();
+    }
+
+    private static void crimsonBladeData(GameTestHelper h) {
+        var recipe = data("taintedmagic/recipe/infusion/crimson_blade.json").get("neoforge:conditions");
+        var research = data("taintedmagic/thaumaturge/research_entry/crimson_blade.json").get("neoforge:conditions");
+        h.assertTrue(recipe.equals(research), "The Crimson Blade research and recipe load together (" + research + " vs " + recipe + ")");
+        LOG.info("CHECKS {} crimson blade: research and recipe share conditions", TARGET);
+        h.succeed();
+    }
+
+    private static void mixedFortress(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        ItemStack helm = new ItemStack(TTItems.FORTRESS_HELM.get());
+        helm.set(TTDataComponents.FORTRESS_MASK.get(), 0);
+        player.setItemSlot(EquipmentSlot.HEAD, helm);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(TMArmor.SHADOW_FORTRESS_CHESTPLATE.get()));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(TMArmor.SHADOW_FORTRESS_LEGGINGS.get()));
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent(player, EquipmentSlot.HEAD, ItemStack.EMPTY, helm));
+        player.tickCount = 10;
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        double armor = setBonus(player, Attributes.ARMOR, "fortress_set_armor"), tough = setBonus(player, Attributes.ARMOR_TOUGHNESS, "fortress_set_toughness");
+        h.assertTrue(armor == 3 && tough == 3, "A masked mixed set gives +3 and +3 in all (" + armor + ", " + tough + ")");
+        LOG.info("CHECKS {} mixed fortress set: armour +{}, toughness +{}", TARGET, armor, tough);
+        h.succeed();
+    }
+
+    private static void edgePull(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        ServerPlayer watcher = caster(h);
+        ServerPlayer friend = caster(h); // players can't harm a fake player
+        Vec3 at = h.absoluteVec(new Vec3(2.5, 2, 2.5));
+        watcher.snapTo(at.x, at.y, at.z, 0, 0);
+        friend.snapTo(at.x, at.y, at.z, 0, 0);
+        watcher.setGameMode(GameType.SPECTATOR);
+        Pig pig = pig(h, 2, 2);
+        ServerLevel level = h.getLevel();
+        level.addNewPlayer(watcher);
+        level.addNewPlayer(friend);
+        try {
+            for (ServerPlayer p : List.of(watcher, friend)) p.setDeltaMovement(Vec3.ZERO);
+            pig.setDeltaMovement(Vec3.ZERO);
+            ItemStack edge = new ItemStack(TMBlades.PRIMORDIAL_EDGE.get());
+            h.assertTrue(level.getEntities(player, player.getBoundingBox().inflate(4), e -> true).containsAll(List.of(watcher, friend)), "Both players are in range");
+            edge.getItem().onUseTick(level, player, edge, 71999);
+            h.assertTrue(pig.getDeltaMovement().length() > 0, "The Primordial Edge pulls a pig");
+            h.assertTrue(watcher.getDeltaMovement().length() == 0, "It leaves spectators alone");
+            h.assertTrue(friend.getDeltaMovement().length() == 0, "It leaves protected players alone");
+        } finally {
+            level.removePlayerImmediately(watcher, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            level.removePlayerImmediately(friend, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
+        LOG.info("CHECKS {} primordial edge: pulls a pig, not a spectator or a protected player", TARGET);
+        h.succeed();
+    }
+
+    private static void maceBlood(GameTestHelper h) {
+        ServerPlayer player = caster(h);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TMBlades.CRYSTAL_DAGGER.get()));
+        int drops = 0;
+        for (int i = 0; i < 60; i++) {
+            int one = maceKill(h, player);
+            h.assertTrue(one <= 1, "One kill sheds blood once (" + one + " drops)");
+            drops += one;
+        }
+        h.assertTrue(drops > 0, "The mace still sheds blood with a dagger in hand");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        int bare = 0;
+        for (int i = 0; i < 60; i++) bare += maceKill(h, player);
+        h.assertTrue(bare > 0 && bare <= 60, "The mace sheds blood on its own (" + bare + ")");
+        var rules = h.getLevel().getGameRules();
+        var server = h.getLevel().getServer();
+        int ruled = 0;
+        rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS, false, server);
+        try {
+            for (int i = 0; i < 40; i++) ruled += maceKill(h, player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TMBlades.CRYSTAL_DAGGER.get()));
+            for (int i = 0; i < 40; i++) ruled += maceKill(h, player);
+        } finally {
+            rules.set(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS, true, server);
+        }
+        h.assertTrue(ruled == 0, "No blood while mobs drop no loot (" + ruled + ")");
+        LOG.info("CHECKS {} mace blood: dagger in hand {} of 60, bare {} of 60, loot rule off {}", TARGET, drops, bare, ruled);
+        h.succeed();
+    }
+
+    private static void plankAspects(GameTestHelper h) {
+        JsonObject values = data("thaumaturge/data_maps/item/base_aspects.json").getAsJsonObject("values");
+        java.util.Map<String, Integer> log = new java.util.HashMap<>();
+        for (var e : values.getAsJsonArray("taintedmagic:warpwood_log")) {
+            log.put(e.getAsJsonObject().get("aspect").getAsString(), e.getAsJsonObject().get("amount").getAsInt());
+        }
+        for (var e : values.getAsJsonArray("taintedmagic:warpwood_planks")) {
+            String aspect = e.getAsJsonObject().get("aspect").getAsString();
+            int planks = 4 * e.getAsJsonObject().get("amount").getAsInt();
+            h.assertTrue(planks <= log.getOrDefault(aspect, 0), "Four planks hold no more " + aspect + " than their log (" + planks + ")");
+        }
+        LOG.info("CHECKS {} warpwood: four planks hold no more than one log", TARGET);
+        h.succeed();
+    }
+
+    /** A full charge with the given hands; returns the damage a fresh target took. */
+    private static float strike(GameTestHelper h, ItemStack main, ItemStack off, InteractionHand hand) {
+        ServerPlayer player = caster(h);
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 0, 0.5));
+        player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        var target = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 0, 2);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        target.setHealth(500);
+        player.setItemInHand(InteractionHand.MAIN_HAND, main);
+        player.setItemInHand(InteractionHand.OFF_HAND, off);
+        player.getAttributes().addTransientAttributeModifiers(attackModifiers(main));
+        player.startUsingItem(hand);
+        ItemStack katana = player.getItemInHand(hand);
+        katana.releaseUsing(h.getLevel(), player, katana.getUseDuration(player) - 40);
+        float dealt = 500 - target.getHealth();
+        target.discard();
+        return dealt;
+    }
+
+    private static int tooltipLines(GameTestHelper h, ItemStack stack, String key) {
+        int found = 0;
+        for (var line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(h.getLevel()), null, net.minecraft.world.item.TooltipFlag.NORMAL)) {
+            if (line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals(key)) found++;
+        }
+        return found;
+    }
+
+    private static double setBonus(ServerPlayer player, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, String path) {
+        double sum = 0;
+        for (var m : player.getAttribute(attribute).getModifiers()) {
+            if (m.id().getPath().equals(path)) sum += m.amount();
+        }
+        return sum;
+    }
+
+    /** Kills a pig with a Bloodlust mace; returns how many blood items it left. */
+    private static int maceKill(GameTestHelper h, ServerPlayer player) {
+        Pig pig = pig(h, 1, 1);
+        pig.setHealth(1);
+        Spells.cast(player, ItemStack.EMPTY, spell("mage_mace", "bloodlust"), List.of(SpellTarget.entity(pig, new Vec3(0, 0, 1))), 1.0F);
+        h.assertTrue(pig.isDeadOrDying(), "The mace killed the pig");
+        int blood = 0;
+        for (ItemEntity drop : h.getLevel().getEntitiesOfClass(ItemEntity.class, pig.getBoundingBox().inflate(2))) {
+            if (drop.getItem().is(TMRegistry.CRYSTAL_BLOOD.get())) blood++;
+            drop.discard();
+        }
+        pig.discard();
+        return blood;
+    }
+
+    private static JsonObject data(String path) {
+        try (InputStream stream = TaintedMagic.class.getResourceAsStream("/data/" + path)) {
+            if (stream == null) throw new IllegalStateException("Missing data " + path);
+            return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(path, ex);
+        }
     }
 }
